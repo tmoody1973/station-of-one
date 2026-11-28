@@ -10,7 +10,7 @@ export type Shot = { w: number; h: number; dpr: number; path: string; tiles: { s
 export type Facts = {
   hourLabel: string; postsHour: number; airedHour: number; postsToday: number; airedToday: number; notAiredToday: number;
   decisions: number; buildTime: string; leadScore: number; leadHeadline: string; correctionsCalled: number; correctionsStill: number;
-  meetingAdds: number; airedScores: number[]; steps: string[]; checkpoints: string[]; ruling: number; captured: string;
+  meetingAdds: number; meetingRow: { title: string; artist: string; to: string; p: number; mark: Mark }; airedScores: number[]; steps: string[]; checkpoints: string[]; ruling: number; captured: string;
 };
 export type DemoProps = { voice: string; vo: Record<string, Clip>; clips: Record<string, Clip>; shots: Record<string, Shot>;
                           facts: Facts; bed: string | null };
@@ -100,6 +100,10 @@ export function plan(p: DemoProps): Plan {
     e = say("idtease", "clip", p.clips.idtease, s0 + at.id, { big: true });
     at.brk = e - s0 + GAP;
     e = say("brk", "clip", p.clips.brk, s0 + at.brk);
+    at.ask = e - s0 + GAP;  // one real record through the meeting: the question, Jev's answer, the rule
+    e = say("ask", "vo", p.vo.ask, s0 + at.ask);
+    const w = (re: RegExp) => at.ask + wordAt(p.vo.ask.caps, re);
+    Object.assign(at, { question: w(/question/i), answer: w(/probability/i), rule: w(/sixty|60/i), added: w(/adds/i) });
     at.meeting = e - s0 + GAP;
     e = say("meeting", "vo", p.vo.meeting, s0 + at.meeting);
     at.never = at.meeting + wordAt(p.vo.meeting.caps, /^\s*No\b/);

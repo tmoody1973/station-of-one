@@ -64,6 +64,15 @@ def encode(src: Path, out: Path, start: float | None = None, end: float | None =
     return {"src": f"demo/audio/{out.stem}.mp3", "wav": f"demo/audio/{out.stem}.wav", "ms": round(seconds(out.with_suffix(".wav")) * 1000)}
 
 
+def first_add(marks: dict) -> dict:
+    """The first record the meeting added, as the page shows it: title, artist, where it went, Jev's probability."""
+    for row, title in zip(marks.get("row", []), marks.get("rowTitle", [])):
+        m = re.match(re.escape(title["text"]) + r"\s*(.*?)\s*add\s+new\s*→\s*(\w+)\s+([\d.]+)", row["text"])
+        if m:
+            return {"title": title["text"], "artist": m.group(1), "to": m.group(2), "p": float(m.group(3)), "mark": {k: row[k] for k in "xywh"} | {"text": ""}}
+    return {}
+
+
 def read_facts(shots: dict) -> dict:
     """Every number the video shows, read from the captured pages' own text (never typed by hand)."""
     def find(pattern: str, text: str, cast=int):
@@ -82,6 +91,7 @@ def read_facts(shots: dict) -> dict:
         "correctionsCalled": find(r"called (\d+) stor", front), "correctionsStill": find(r"(\d+) (?:was|were) still", front),
         "airedScores": [int(x) for x in re.findall(r"Jev: (\d+)% likely", hour_text)[:1] +  # the lead, then each card under "also this hour"
                         re.findall(r"(\d+)%", hour_text.lower().split("also this hour")[-1].split("today")[0])],
+        "meetingRow": first_add(shots.get("meeting", {}).get("marks", {})),
         "meetingAdds": sum(1 for m in shots.get("meeting", {}).get("marks", {}).get("act", []) if m["text"].lower().startswith("add")),
         "steps": [m["text"] for m in shots.get("control8", {}).get("marks", {}).get("step", [])],
         "checkpoints": [c.rstrip() for c in cps if re.match(r"\s*v\d+", c)][:6],
@@ -108,6 +118,9 @@ def main(voice: str) -> None:
         if s.get("bar"):
             s["bar"]["src"] = "demo/shots/" + s["bar"]["src"].split("/")[-1]
     facts = read_facts(shots)
+    said = CLIPS["brk"][4][0][0].split()[2]  # the artist the break back-announces
+    if shots and not any(said.lower() in m["text"].lower() for m in shots.get("rhythm", {}).get("marks", {}).get("brk", [])):
+        raise SystemExit(f"The host break in the audio ({said}) is not on the captured Rhythm Lab page: cut a break that is.")
     bed = "demo/audio/bed.mp3" if (AUDIO / "bed.mp3").exists() else None
     (DEMO / "props.json").write_text(json.dumps({"voice": voice, "vo": vo, "clips": clips, "shots": shots, "facts": facts, "bed": bed}))
     print(json.dumps({"clips": {k: v["ms"] for k, v in clips.items()}, "vo": {k: v["ms"] for k, v in vo.items()}, "shots": len(shots), "bed": bed}))

@@ -15,7 +15,7 @@ const PAGES = [
   { name: "hour", path: `/h/${HOUR}/index.html`, marks: { heads: H, lead: ".lead", item: ".item", count: ".count", box: ".box" } },
   { name: "control", path: "/control-room/index.html", marks: { heads: H, tile: ".tile", step: ".step", tool: ".step .tool", post: ".post", score: ".post .score", card: ".card" } },
   { name: "rhythm", path: "/radio/rhythm-lab/index.html", marks: { heads: "main h1, main h2", onnow: ".onnow", brk: ".brk", trk: ".trk", box: ".box" } },
-  { name: "meeting", path: "/radio/rhythm-lab/meeting/index.html", marks: { heads: H, act: ".act", p: ".act .p, .p", board: ".board" } },
+  { name: "meeting", path: "/radio/rhythm-lab/meeting/index.html", marks: { heads: H, act: ".act", p: ".act .p, .p", board: ".board", row: "main table tbody tr", rowTitle: "main table tbody tr td:first-child b" } },
   { name: "how", path: "/radio/rhythm-lab/how-it-works/index.html", marks: { heads: H, clocks: ".clocks", never: ".never", split: ".split" } },
   { name: "jazz", path: "/radio/jazz/index.html", marks: { heads: "main h1, main h2", onnow: ".onnow", brk: ".brk" } },
   { name: "shows", path: "/shows/index.html", marks: { heads: H, show: ".show" } },

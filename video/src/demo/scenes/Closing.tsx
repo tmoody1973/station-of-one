@@ -1,6 +1,7 @@
 // Scenes 4-7: the Sprite, the music stations, The Table, the end card.
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { IdBlock } from "../../IdBlock";
+import type { DemoProps } from "../data";
 import { f, wordAt } from "../data";
 import { Bars, Screen, Shapes, Spoken, Tag, center, fade, fitTop, fromTop, pop, rise } from "../kit";
 import { C, H, OUT, W, black, clamp, geo, mono } from "../theme";
@@ -71,11 +72,60 @@ export const SpriteScene: React.FC<SceneProps> = ({ p, sp }) => {
   );
 };
 
+// ---- One real record through the music meeting: the question, Jev's answer, the rule in code -------------------------
+const Step: React.FC<{ frame: number; at: number; tag: string; bg: string; fg?: string; children: React.ReactNode }> = ({ frame, at, tag, bg, fg = C.ink, children }) => (
+  <div style={{ flex: 1, background: bg, color: fg, border: `4px solid ${C.ink}`, boxShadow: `10px 10px 0 ${C.ink}`, padding: "20px 24px 26px", display: "flex", flexDirection: "column",
+                gap: 14, scale: pop(frame, at, 11), opacity: fade(frame, at, 4) }}>
+    <span style={{ fontFamily: geo, fontWeight: 800, fontSize: 24, letterSpacing: "0.12em", textTransform: "lowercase", color: fg === C.ink ? C.redText : C.yellow }}>{tag}</span>
+    {children}
+  </div>
+);
+const Arrow: React.FC<{ frame: number; at: number }> = ({ frame, at }) => (
+  <svg width={46} height={40} viewBox="0 0 46 40" style={{ alignSelf: "center", flex: "none", opacity: fade(frame, at - 4, 6) }}>
+    <path d="M2 20 H38 M24 6 L40 20 L24 34" fill="none" stroke={C.ink} strokeWidth={7} />
+  </svg>
+);
+const MeetingAsk: React.FC<{ p: DemoProps; a: Record<string, number>; frame: number }> = ({ p, a, frame }) => {
+  const meet = p.shots.meeting, row = p.facts.meetingRow;
+  const cat = (meet.marks.heads ?? []).find((h) => h.text.startsWith(`${row.to} ·`))?.text ?? row.to;
+  const pv = interpolate(frame, [a.answer, a.answer + 20], [0, row.p], { ...clamp, easing: OUT });
+  return (
+    <>
+      <Screen shot={meet} frame={frame} x={X} y={Y} w={SW} h={300} shadow={C.yellow} label="the music meeting · one real decision"
+              cam={[{ f: a.ask, cx: row.mark.x + row.mark.w / 2, cy: row.mark.y + row.mark.h / 2 + 70, zoom: 1.45 }]}
+              rings={[{ mark: row.mark, at: a.ask + 8, pad: 4 }]} />
+      <div style={{ position: "absolute", left: X, right: X, top: 470, height: 400, display: "flex", alignItems: "stretch", gap: 20 }}>
+        <Step frame={frame} at={a.ask + 6} tag="a new record" bg={C.card}>
+          <div style={{ fontFamily: black, fontSize: 54, lineHeight: 1.05 }}>{row.title}</div>
+          <div style={{ fontFamily: geo, fontWeight: 700, fontSize: 34, color: C.ink2 }}>{row.artist}</div>
+        </Step>
+        <Arrow frame={frame} at={a.question} />
+        <Step frame={frame} at={a.question} tag="one question, to Jev" bg={C.ink} fg={C.white}>
+          <div style={{ fontFamily: black, fontSize: 46, lineHeight: 1.12 }}>"Should this join the rotation?"</div>
+        </Step>
+        <Arrow frame={frame} at={a.answer} />
+        <Step frame={frame} at={a.answer} tag="Jev’s answer" bg={C.yellow}>
+          <div style={{ fontFamily: black, fontSize: 150, lineHeight: 1 }}>{pv.toFixed(2)}</div>
+          <div style={{ fontFamily: geo, fontWeight: 800, fontSize: 30 }}>a probability</div>
+        </Step>
+        <Arrow frame={frame} at={a.rule} />
+        <Step frame={frame} at={a.rule} tag="the rule, in code" bg={C.card}>
+          <div style={{ fontFamily: black, fontSize: 62, lineHeight: 1.05 }}>0.60 or more</div>
+          <div style={{ alignSelf: "flex-start", background: C.red, color: C.white, fontFamily: geo, fontWeight: 800, fontSize: 34, padding: "8px 18px", marginTop: 6,
+                        scale: pop(frame, a.added, 9), transformOrigin: "0 50%" }}>added · {cat}</div>
+        </Step>
+      </div>
+    </>
+  );
+};
+
 // ---- 5. The music stations ----------------------------------------------------------------------------------------
 export const Music: React.FC<SceneProps> = ({ p, sp }) => {
   const frame = useCurrentFrame(), a = sp.at;
   const rl = p.shots.rhythm, jazz = p.shots.jazz, meet = p.shots.meeting, how = p.shots.how;
-  const brk = findMark(rl, "brk", /according to|from /i), dec = findMark(meet, "heads", /decisions/i), clocks = mark(how, "clocks");
+  // the break on screen is the one you hear: matched by the clip's own words (its third word is the artist it back-announces)
+  const heard = (p.clips.brk.caps[2]?.text ?? "").replace(/[^\w]/g, "");
+  const brk = findMark(rl, "brk", new RegExp(heard || "according to", "i")), dec = findMark(meet, "heads", /decisions/i), clocks = mark(how, "clocks");
   const adds = (meet.marks.p ?? []).filter((m) => m.y > dec.y).slice(0, 5);
   const idOn = frame >= a.id - 4 && frame < a.brk;
   const n = Math.round(interpolate(frame, [a.meeting + 10, a.meeting + 50], [0, p.facts.meetingAdds], { ...clamp, easing: OUT }));
@@ -88,11 +138,13 @@ export const Music: React.FC<SceneProps> = ({ p, sp }) => {
       ) : frame < a.id - 4 ? (
         <Screen shot={jazz} frame={frame} x={X} y={Y} w={SW} h={SH} shadow={C.blue} label="one jazz · programmed by style"
                 cam={[{ f: a.jazz, cy: fromTop(jazz, SW, SH, 150), zoom: 1.05 }, { f: a.id, cy: fromTop(jazz, SW, SH, 330), zoom: 1.12 }]} />
-      ) : frame < a.meeting ? (
+      ) : frame < a.ask ? (
         <Screen shot={rl} frame={frame} x={X} y={Y} w={SW} h={SH} label="the playlist · every host break shows its words and its source"
                 cam={[{ f: a.id, cy: fromTop(rl, SW, SH, 420), zoom: 1.12 }, { f: a.brk - 4, cy: fromTop(rl, SW, SH, 420), zoom: 1.12 },
                       { f: a.brk + 22, cx: brk.x + brk.w / 2, cy: brk.y + brk.h / 2, zoom: 1.75 }]}
                 rings={[{ mark: brk, at: a.brk + 24, pad: 8, label: "host break · with its source" }]} />
+      ) : frame < a.meeting ? (
+        <MeetingAsk p={p} a={a} frame={frame} />
       ) : frame < a.never ? (
         <Screen shot={meet} frame={frame} x={X} y={Y} w={SW} h={SH} shadow={C.yellow} label="the music meeting · every add, with Jev’s probability and reason"
                 cam={[{ f: a.meeting, cx: 860, cy: fromTop(meet, SW, SH, dec.y - 40, 1.3), zoom: 1.3 }, { f: a.never, cx: 860, cy: fromTop(meet, SW, SH, dec.y + 520, 1.3), zoom: 1.3 }]}

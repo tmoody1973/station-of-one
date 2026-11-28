@@ -27,9 +27,14 @@
     "text": "Around the clock, I program two music stations like a program director: thirteen years of Tarik's Rhythm Lab playlists, and ONE Jazz."
   },
   {
+    "id": "ask",
+    "text": "Every new record gets one question: should this join the rotation? Jev answers with a probability. At sixty percent or more, code adds it.",
+    "caption": "Every new record gets one question: should this join the rotation? Jev answers with a probability. At 60% or more, code adds it."
+  },
+  {
     "id": "meeting",
-    "text": "At the music meeting, Jev added eighty-nine records, each with a reason. No language model ever picks the next song.",
-    "caption": "At the music meeting, Jev added 89 records, each with a reason. No language model ever picks the next song."
+    "text": "At this meeting, Jev added eighty-nine records that way. No language model ever picks the next song.",
+    "caption": "At this meeting, Jev added 89 records that way. No language model ever picks the next song."
   },
   {
     "id": "table",
