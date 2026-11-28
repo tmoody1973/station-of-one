@@ -32,7 +32,7 @@ test("join mid-break", () => {
   assert.equal(s[0].kind, "voice");
   assert.equal(s[0].src, "/audio/radio/x/b.mp3");
   assert.equal(s[0].offset, 12);
-  assert.deepEqual(s[1], { kind: "songs", songIds: ["3", "4"], startTime: 0, starts_at: at(678), last_at: at(903) });
+  assert.deepEqual(s[1], { kind: "songs", songIds: ["3", "4"], startTime: 0, starts_at: at(678), last_at: at(903), gap_ms: 25000 });
 });
 
 test("join mid-song", () => {
@@ -75,4 +75,10 @@ test("voice segments carry their planned slot", () => {
   const s = liveSegments(Q, T0 + 10 * 1000);
   assert.equal(s[1].ms, 8000);   // the ID: 6 s of audio in an 8 s slot
   assert.equal(s[3].ms, 25000);
+});
+
+test("an unvoiced slot's planned time is carried, so the player plays on instead of rejoining", () => {
+  const s = liveSegments(Q, T0 + 10 * 1000);
+  assert.equal(s[4].gap_ms, 25000);          // the unvoiced 25 s break inside the songs 3-4 block: it ends 25 s early
+  assert.equal(s[2].gap_ms, undefined);      // nothing dropped there
 });

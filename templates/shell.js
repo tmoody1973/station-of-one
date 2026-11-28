@@ -136,7 +136,7 @@
       if (fromEnd && lastStart) items = items.filter((it) => Date.parse(it.starts_at) > lastStart);
       segs = window.woneLive.liveSegments(items, Date.now());
       if (!segs.length) { say("Nothing is scheduled right now."); return; }
-      if (fromEnd) { segs[0].startTime = 0; segs[0].offset = 0; } else ahead = 0;  // tuned in live: on the clock
+      if (fromEnd) { segs[0].startTime = 0; segs[0].offset = 0; } else { ahead = 0; cur = null; }  // tuned in live: on the clock
       errors = 0;
     } finally { joining = false; }
     await nextSegment(my, fromEnd);  // a fresh tune-in starts at the live second; after the queue ran out, sync like any boundary
@@ -145,6 +145,7 @@
     if (my !== gen || !station) return;
     let seg = segs.shift();
     const tok = ++segTok;
+    if (cur) { ahead += cur.gap_ms || 0; cur = null; }  // unvoiced slots inside or after the segment that just ended
     if (!seg) { rejoinAt = Date.now() + 30000; return join(true, my); }  // the published queue ran out: fetch what's next
     if (sync) {  // meet the clock at the boundary, never inside a segment (clock sync plan, Task 2)
       const act = window.woneLive.syncAction(seg, Date.now(), Math.min(ahead, AHEAD_MAX));

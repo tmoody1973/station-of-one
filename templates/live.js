@@ -39,6 +39,9 @@
       } else if (it.audio_url) {
         segs.push({ kind: "voice", src: it.audio_url, offset, starts_at: it.starts_at, text: it.text || "", item: it.kind,
                     ms: it.duration_ms || 0 });  // the planned slot: clock sync counts time the audio left unfilled
+      } else if (segs.length) {  // unvoiced: dropped, but its planned time ends the segment before it early (clock sync)
+        const last = segs[segs.length - 1];
+        last.gap_ms = (last.gap_ms || 0) + (it.duration_ms || 0);
       }
     }
     return segs;

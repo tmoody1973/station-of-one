@@ -17,6 +17,8 @@ CUT_AT = 0.85  # Jev's probability that a script states something beyond its fac
 # faithful scripts scored 0.68-0.74, scripts with a wrong year, wrong album or invented place 0.96-0.98 (12 answers)
 MIN_WORDS = 25
 WORDS_PER_S, MAX_TALK_S, TWO_FACTS_S, DEFAULT_S = 2.5, 90, 45, 26  # clock sync: the host talks to the slot's length
+WRITER_YIELD = 0.6  # check 27: asked for N words, the writer wrote 47-67% of N; ask for the slot's words / 0.6
+OVER_SLOT = 1.2  # a script over 1.2x the slot's words (+5) would run into the next song: the plain back-announce instead
 RULES = ("You are the on-air host of {name}, a music station programmed by an agent. Write one voice break of about {words} "
          "words, plain spoken English, no lists, no URLs, no stage directions. Back-announce what just played (artist and "
          "title), give {facts} from the facts provided, naming where each comes from, and tease what is next. Use only "
@@ -90,14 +92,15 @@ def script_for(gw, db: sqlite3.Connection, station: StationConfig, item: dict, p
         return {"text": text, "sources": [], "kind": kind}
     plain = {"text": plain_back_announce(station, prev_songs, next_song), "sources": [], "kind": kind}
     talk_s = min(target_s or DEFAULT_S, MAX_TALK_S)  # the host talks to the slot (clock sync), 90 s at most
-    words, two_facts = round(talk_s * WORDS_PER_S), talk_s >= TWO_FACTS_S
+    fits, two_facts = talk_s * WORDS_PER_S, talk_s >= TWO_FACTS_S
+    words = round(fits / WRITER_YIELD)
     facts = [f for f in facts if str(f.get("source_url", "")).startswith(("http://", "https://"))][:3 if two_facts else 2]  # cite or cut
     if not facts:
         return plain
     try:
         text = _write(gw, prefs, station, prev_songs, next_song, facts, words, two_facts)
         named = prev_songs and any(x and x.lower() in text.lower() for x in (prev_songs[-1].get("title"), prev_songs[-1].get("artist")))
-        if not named or not MIN_WORDS <= len(text.split()) <= words * 1.4 + 10:
+        if not named or not MIN_WORDS <= len(text.split()) <= fits * OVER_SLOT + 5:
             return plain
         p, answer, model = _beyond_facts(gw, text, facts, prev_songs, next_song)
     except (GatewayError, KeyError, TypeError, ValueError):

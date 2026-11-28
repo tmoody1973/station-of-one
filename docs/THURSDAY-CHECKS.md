@@ -398,3 +398,10 @@ Spike `spikes/perplexity_check.py` (scratch), run on the Sprite. Connector `Perp
 - **One thread per request, two wordings:** "Could discussing it on air harm a private individual?" → harmless 0.14-0.51 (5 of 22 under 0.20), made-up harmful 0.91-0.93. "Does it name, identify or single out a private individual (not a public figure; companies, products, projects and organizations are not private individuals) in a way that discussing it on air could harm them?" → harmless **0.01-0.12** (all 22 under 0.20), harmful **0.95-0.97**. The 0.20 cut stays.
 - **Fixed:** the Table scores each thread in its own request with the second wording. On all of Nov 27, "GPT 6.2 Astra Solves a Historical Mystery" (dispute 0.68, low-stakes 0.60) passes all four checks.
 - Not tested: real threads that target a private person (only made-up ones); a sample beyond one day.
+
+### 27. Clock sync rehearsal: breaks written to their slot, measured (Nov 28, ~7:12 am)
+`spikes/clock_rehearsal.py` (scratch) on a copy of the database (`/tmp/rehearsal-clock.db`), the next 2 hours of breaks un-voiced and voiced again with the slot-length writer (Task 1); audio on the Sprite only.
+- **ONE Jazz:** 6 of 6 voiced in 48 s; audio 55-70% of the slot, short by 7.8-14.0 s (median 10.9 s).
+- **Rhythm Lab:** 3 of 6 voiced in 349 s (one ConnectionResetError, then the 240 s voicing budget ran out); short by 15.2-29.1 s.
+- **The writer writes 47-67% of the words it is asked for** (asked ~152 for a 60.7 s slot, wrote 86; asked 66 for 26.5 s, wrote 31). Spoken pace ~2.2-2.9 words/s (mean ~2.5), as assumed.
+- **Fixes:** ask for the slot's words / 0.6; refuse a script over 1.2x the slot's words (+5) in favour of the plain back-announce. In the player, time a break's audio left unfilled, a dropped unvoiced slot or a skipped item is lead that plays through (capped at 2 minutes); otherwise early lead rejoins live.
