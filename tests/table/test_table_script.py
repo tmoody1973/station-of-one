@@ -92,3 +92,12 @@ def test_ordinary_win_allowed_but_declaring_a_winner_is_not():  # real run: "det
     for bad in ("And the Uncle wins this one.", "I win, some posters say.", "The winner is clear.",
                 "That wins the debate.", "This one wins this round.", "It's 80% true.", "Jev's verdict is in.", "Ask @mallory."):
         assert FORBIDDEN.search(bad), bad
+
+
+def test_the_writer_may_keep_a_full_spoken_point():  # claims now run up to 100 words; the delivery may run to 120
+    from station.table.script import _issues
+    line = lambda n: "Some posters say " + "it is fine " * ((n - 3) // 3)
+    data = lambda n: {"lines": [{"side": s, "part": p, "text": line(n)} for s in ("anchor", "uncle")
+                                for p in ("opening", "round1", "round2", "round3")]}
+    assert _issues(data(117)) == []
+    assert all("120 words" in i for i in _issues(data(130)))

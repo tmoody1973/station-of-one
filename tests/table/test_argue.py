@@ -53,10 +53,10 @@ def test_second_failure_raises():
 
 
 def test_unattributed_or_long_claims_flagged():
-    data = json.loads(json.loads(reply({("uncle", "opening"): "Monospace fonts are a government plot. " * 12}).body)
+    data = json.loads(json.loads(reply({("uncle", "opening"): "Monospace fonts are a government plot. " * 20}).body)
                       ["message"]["content"].split("\n", 1)[1])
     found = problems(data, COMMENTS)
-    assert any("60 words" in p for p in found) and any("attribute" in p for p in found)
+    assert any("100 words" in p for p in found) and any("attribute" in p for p in found)
 
 
 def test_cli_writes_claims_and_skips_quiet_day(tmp_path, monkeypatch):
@@ -81,3 +81,11 @@ def test_each_side_must_state_one_position():  # the first real draft had the An
     assert any("position" in p for p in problems(data, COMMENTS))
     data["uncle_position"] = data["anchor_position"]
     assert any("position" in p for p in problems(data, COMMENTS))
+
+
+def test_a_full_spoken_point_is_allowed():  # Nov 27: one-or-two-sentence points made a 2:44 episode (plan: ~6 min)
+    from station.table.argue import SYSTEM
+    text = "Some posters say " + "the smaller model is plenty for everyday coding work at home " * 8
+    data = json.loads(json.loads(reply({("anchor", "opening"): text}).body)["message"]["content"].split("\n", 1)[1])
+    assert 80 < len(text.split()) <= 100 and not any("words" in p for p in problems(data, COMMENTS))
+    assert "three or four spoken sentences" in SYSTEM
