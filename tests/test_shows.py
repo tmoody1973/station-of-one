@@ -1,0 +1,57 @@
+"""Shows (plan 2026-11-28-shows): the list of shows, the Table's days, and the front page's latest episodes."""
+import json
+
+from station.config import load_prefs
+from station.steps.shows import latest_episodes, shows, table_days
+from tests.test_story_page import _newscast
+
+
+def _ep(day: str, question: str = "Is tabs better than spaces?") -> dict:
+    return {"day": day, "question": question, "verdict": {"winner": "uncle", "anchor": 2.9, "uncle": 2.97},
+            "record": {"anchor": 0, "uncle": 1, "draw": 0},
+            "chapters": [{"title": "The question", "start_ms": 0, "end_ms": 21000}],
+            "audio": {"duration_ms": 361000, "bytes": 1, "key": f"audio/table-{day}-abc.mp3"}}
+
+
+def _day(root, day: str, ep: dict | None = None, none: bool = False, published: bool = True) -> None:
+    d = root / day
+    d.mkdir(parents=True)
+    if ep:
+        (d / "table.json").write_text(json.dumps(ep))
+        if published:
+            (d / "published").write_text("")
+    if none:
+        (d / "topic.json").write_text(json.dumps({"none": True, "reason": "no thread was both a real dispute and low-stakes"}))
+
+
+def test_table_days_newest_first_with_the_days_without_an_episode(tmp_path):
+    _day(tmp_path, "2026-11-26", _ep("2026-11-26"))
+    _day(tmp_path, "2026-11-27", none=True)
+    _day(tmp_path, "2026-11-25", _ep("2026-11-25"), published=False)  # failed to upload: never listed
+    days = table_days(tmp_path)
+    assert [d["day"] for d in days] == ["2026-11-27", "2026-11-26"]
+    assert days[0]["episode"] is None and "real dispute and low-stakes" in days[0]["note"]
+    assert days[0]["label"] == "Friday, November 27"
+    assert days[1]["episode"]["question"] == "Is tabs better than spaces?" and days[1]["note"] is None
+
+
+def test_latest_episodes_one_card_per_show():
+    prefs = load_prefs()
+    cards = latest_episodes(_newscast(), [_ep("2026-11-26")], prefs)
+    assert [c["show"] for c in cards] == ["The Hourly Scroll", "The Table"]
+    news, table = cards
+    assert news["title"] == "10:00 am newscast" and news["when"] == "Friday, November 27" and news["length"] == "1:00"
+    assert news["play"]["src"] == "/audio/2026-11-27T10-abcd1234.mp3" and news["page"] == "/h/2026-11-27/1000/index.html"
+    assert table["title"] == "Is tabs better than spaces?" and table["when"] == "Thursday, November 26" and table["length"] == "6:01"
+    assert table["play"] == {"src": "/audio/table-2026-11-26-abc.mp3", "title": "Is tabs better than spaces?", "label": "The Table",
+                             "start": 0, "chapters": _ep("2026-11-26")["chapters"], "kind": "table"}
+    assert table["page"] == "/table/2026-11-26/index.html" and table["show_page"] == "/shows/the-table/index.html"
+
+
+def test_a_show_without_episodes_has_no_card():
+    assert [c["show"] for c in latest_episodes(_newscast(), [], load_prefs())] == ["The Hourly Scroll"]
+
+
+def test_every_show_has_a_page_and_a_description():
+    for s in shows(load_prefs()):
+        assert s["page"].startswith("/") and s["page"].endswith("index.html") and s["about"] and s["cadence"]
