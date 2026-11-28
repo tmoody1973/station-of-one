@@ -78,9 +78,32 @@ def _beyond_facts(gw, text: str, facts: list[dict], prev: list[dict], nxt: dict 
     return float(answer["noul"]), answer, resp.get("model") or JEV
 
 
+def fill_to_slot(text: str, station: StationConfig, at: datetime, nxt: dict | None, target_s: float) -> str:
+    """Clock sync (check 27): the writer ignores the length it is asked for, so a break shorter than its slot is filled
+    with set lines that make no claims, in order, and never past the slot (at the measured 2.5 words a second)."""
+    room = min(target_s, MAX_TALK_S) * WORDS_PER_S
+    lines = [f"It's {at.hour % 12 or 12}:{at.minute:02d} {'am' if at.hour < 12 else 'pm'} on {station.name}.",
+             "Every song here is picked by an agent program director; the playlist is on the station's page.",
+             f"You're listening to {station.name}.",
+             *([f"Coming up, {_said(nxt)}."] if nxt and (nxt.get("title") or "").lower() not in text.lower() else [])]
+    for line in lines:
+        if len(text.split()) + len(line.split()) <= room:
+            text = f"{text} {line}"
+    return text
+
+
 def script_for(gw, db: sqlite3.Connection, station: StationConfig, item: dict, prev_songs: list[dict], next_song: dict | None,
                prefs: Prefs, facts: list[dict], target_s: float | None = None) -> dict:
-    """The words for one spoken queue item: {"text", "sources": [{url, name}], "kind"}. A "news" item has no script."""
+    """The words for one spoken queue item: {"text", "sources": [{url, name}], "kind"}. A "news" item has no script.
+    With the item's slot (target_s), a break or backsell is filled to it (clock sync)."""
+    out = _script(gw, db, station, item, prev_songs, next_song, prefs, facts, target_s)
+    if target_s and out["kind"] in ("break", "backsell") and out["text"]:
+        return {**out, "text": fill_to_slot(out["text"], station, datetime.fromisoformat(item["starts_at"]), next_song, target_s)}
+    return out
+
+
+def _script(gw, db: sqlite3.Connection, station: StationConfig, item: dict, prev_songs: list[dict], next_song: dict | None,
+            prefs: Prefs, facts: list[dict], target_s: float | None) -> dict:
     kind, at = item["kind"], datetime.fromisoformat(item["starts_at"])
     if kind == "news":
         return {"text": "", "sources": [], "kind": kind}
