@@ -55,3 +55,45 @@ def test_a_show_without_episodes_has_no_card():
 def test_every_show_has_a_page_and_a_description():
     for s in shows(load_prefs()):
         assert s["page"].startswith("/") and s["page"].endswith("index.html") and s["about"] and s["cadence"]
+
+
+def _pages(tmp_path):
+    from station.steps.shows import render_shows, render_table_show
+    prefs = load_prefs()
+    _day(tmp_path, "2026-11-26", _ep("2026-11-26"))
+    _day(tmp_path, "2026-11-27", none=True)
+    eps = [d["episode"] for d in table_days(tmp_path) if d["episode"]]
+    return render_shows(latest_episodes(_newscast(), eps, prefs), prefs), render_table_show(table_days(tmp_path), prefs)
+
+
+def test_shows_page_lists_every_show_with_its_latest_episode(tmp_path):
+    html, _ = _pages(tmp_path)
+    assert "The Hourly Scroll" in html and "The Table" in html
+    assert 'href="/shows/the-table/index.html"' in html and 'href="/archive/index.html"' in html
+    assert html.count("data-play=") == 2 and "/audio/table-2026-11-26-abc.mp3" in html
+    assert html.count('id="wone-player"') == 1
+
+
+def test_table_show_page_lists_every_day(tmp_path):
+    _, html = _pages(tmp_path)
+    assert html.index("Friday, November 27") < html.index("Thursday, November 26")  # newest first
+    assert "No episode" in html and "real dispute and low-stakes" in html
+    assert 'href="/table/2026-11-26/index.html"' in html and html.count("data-play=") == 1
+    assert "Anchor 0, Uncle 1" in html  # the season record
+
+
+def test_front_page_has_latest_episodes():
+    from station.steps.page import render_front
+    n = _newscast()
+    html = render_front(n, [n], load_prefs(), table=_ep("2026-11-26"),
+                        table_note="Jev found no thread that was both a real dispute and low-stakes")
+    assert "Latest episodes" in html and 'href="/shows/index.html"' in html
+    assert "/audio/table-2026-11-26-abc.mp3" in html and 'href="/shows/the-table/index.html"' in html
+    assert "The Hourly Scroll · Friday, November 27" in html and "The Table · Thursday, November 26" in html
+    assert "No episode today: Jev found no thread" in html
+
+
+def test_table_episode_page_links_to_its_show():
+    from station.table.build import render_table
+    from tests.test_shell_templates import _with_content
+    assert 'href="/shows/the-table/index.html"' in _with_content()["table"]

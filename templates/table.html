@@ -30,7 +30,7 @@ footer{flex-direction:column;gap:6px}
 {% set masthead_line = "The Table" %}{% include "_masthead.html" %}
 <main class="wrap">
 <div style="display:flex;flex-direction:column;gap:12px">
-  <span class="kicker">The Table · {{ ep.day }}</span>
+  <span class="kicker"><a href="/shows/the-table/index.html">The Table</a> · {{ ep.day }}</span>
   <h1>{{ ep.question }}</h1>
   <p class="muted" style="margin:0">From a {{ ep.thread.source }} thread: <a href="{{ ep.thread.url | safe_url }}" rel="noopener" target="_blank">{{ ep.thread.title }}</a>.
     The Anchor argues: {{ ep.positions.anchor }} The Uncle argues: {{ ep.positions.uncle }}</p>
