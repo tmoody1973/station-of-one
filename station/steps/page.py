@@ -10,7 +10,7 @@ import json
 import re
 import unicodedata
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -454,10 +454,12 @@ def page(run: Path, prefs: Prefs, runs_root: Path = RUNS_ROOT, beat_counts: dict
     archive_page.parent.mkdir(parents=True, exist_ok=True)
     archive_page.write_text(render_archive(all_newscasts(runs_root, current=current["id"]), prefs))
     from station.steps import shows as sh
+    from station.table.requests import week_counts
     table_root = Path(os.environ.get("STATION_TABLE", "data/table"))
     show_pages = [site / sh.SHOWS_PATH, site / sh.TABLE_SHOW_PATH]  # Shows (decision 015)
     for path, html in zip(show_pages, (sh.render_shows(sh.latest_episodes(current, episodes, prefs), prefs),
-                                       sh.render_table_show(sh.table_days(table_root), prefs))):
+                                       sh.render_table_show(sh.table_days(table_root), prefs,
+                                                            requests=week_counts(table_root / "requests.json", datetime.now(UTC))))):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html)
     if prefs.requests and prefs.requests.open:  # the form exists only once the requests Worker is set up (decision 017)

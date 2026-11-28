@@ -70,12 +70,12 @@ def render_shows(cards: list[dict], prefs: Prefs) -> str:
                                                    station=prefs.station)
 
 
-def render_table_show(days: list[dict], prefs: Prefs) -> str:
+def render_table_show(days: list[dict], prefs: Prefs, requests: dict | None = None) -> str:
     show = next(s for s in shows(prefs) if s["id"] == "the-table")
     eps = [d["episode"] for d in days if d["episode"]]
     return env().get_template("show.html").render(show=show, days=[{**d, "card": table_card(d["episode"]) if d["episode"] else None}
                                                                    for d in days],
-                                                  record=eps[0]["record"] if eps else None, station=prefs.station,
+                                                  record=eps[0]["record"] if eps else None, station=prefs.station, requests=requests,
                                                   ask_page="/" + ASK_PATH if prefs.requests and prefs.requests.open else None)
 
 

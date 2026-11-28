@@ -53,8 +53,12 @@ THIN_MIN = 0.5  # the safety net's floor for both debate scores; harm and hot-to
 def pick_topic(scored: list[dict], dispute_min: float = 0.6, low_stakes_min: float = 0.6,
                harm_max: float = 0.2, thin_min: float = THIN_MIN) -> dict | None:
     safe = [s for s in scored if s["hot_topic"] < HOT_TOPIC_MAX and s.get("private_harm", 0.0) < harm_max]
-    for d_min, lo_min, thin in ((dispute_min, low_stakes_min, False), (thin_min, thin_min, True)):
-        ok = [s for s in safe if s["dispute"] >= d_min and s["low_stakes"] >= lo_min]
+    # a listener's request over the usual bar first (decision 017), then the feed over the usual bar, then the thin-day
+    # net, which is for feed threads only: a request never gets a lower bar
+    for d_min, lo_min, thin, who in ((dispute_min, low_stakes_min, False, "requested"), (dispute_min, low_stakes_min, False, "any"),
+                                     (thin_min, thin_min, True, "feed")):
+        ok = [s for s in safe if s["dispute"] >= d_min and s["low_stakes"] >= lo_min
+              and {"requested": s.get("requested"), "any": True, "feed": not s.get("requested")}[who]]
         if ok:
             return {**max(ok, key=lambda s: s["dispute"] * s["low_stakes"]), "thin": thin}
     return None
