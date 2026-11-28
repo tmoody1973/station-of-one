@@ -1,0 +1,15 @@
+{
+  // Listener requests, "Ask the Table" (decision 017). Separate from trigger/ so the build trigger stays private.
+  "name": "station-one-requests",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,  // the public address the form posts to
+  "kv_namespaces": [
+    { "binding": "REQUESTS", "id": "REPLACE_AFTER_KV_CREATE" }  // npx wrangler kv namespace create REQUESTS
+  ],
+  "ratelimits": [
+    // 5 sends a minute per address (per Cloudflare location); period must be 10 or 60 seconds
+    { "name": "LIMIT", "namespace_id": "1701", "simple": { "limit": 5, "period": 60 } }
+  ]
+  // Secrets (set by Tarik, never in this file): TURNSTILE_SECRET, READ_TOKEN
+}

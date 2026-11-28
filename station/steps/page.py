@@ -460,6 +460,11 @@ def page(run: Path, prefs: Prefs, runs_root: Path = RUNS_ROOT, beat_counts: dict
                                        sh.render_table_show(sh.table_days(table_root), prefs))):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html)
+    if prefs.requests and prefs.requests.open:  # the form exists only once the requests Worker is set up (decision 017)
+        ask = site / sh.ASK_PATH
+        ask.parent.mkdir(parents=True, exist_ok=True)
+        ask.write_text(sh.render_ask(prefs))
+        show_pages.append(ask)
     feed = site / "feed.xml"
     mp3 = run / "newscast.mp3"
     feed.write_text(render_feed(current, prefs, mp3.stat().st_size if mp3.exists() else 0, episodes))

@@ -32,6 +32,7 @@ main.wrap{padding-top:34px;padding-bottom:56px;display:flex;flex-direction:colum
   <h1>{{ show.name }}</h1>
   <span class="cadence">{{ show.cadence }}</span>
   <p>{{ show.about }}</p>
+  {% if ask_page %}<a class="btn-dark" href="{{ ask_page }}" style="align-self:flex-start;margin-top:14px;display:inline-block">Ask The Table →</a><br>{% endif %}
   {% if record %}<span class="record">Season record: Anchor {{ record.anchor }}, Uncle {{ record.uncle }}, draws {{ record.draw }}</span>{% endif %}
 </section>
 
