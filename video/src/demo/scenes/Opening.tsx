@@ -3,7 +3,7 @@ import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
 import { IdBlock } from "../../IdBlock";
 import type { DemoProps, Mark, ScenePlan, Shot } from "../data";
 import { f, wordAt } from "../data";
-import { Bars, Screen, Spoken, Tag, center, fade, fromTop, pop, rise } from "../kit";
+import { Bars, Screen, Spoken, Tag, center, fade, fitTop, fromTop, pop, rise } from "../kit";
 import { C, H, OUT, W, black, clamp, geo } from "../theme";
 import { Diagram } from "./Diagram";
 
@@ -27,12 +27,12 @@ export const ColdOpen: React.FC<SceneProps & { poster: React.FC }> = ({ p, sp, p
   return (
     <AbsoluteFill style={{ backgroundColor: C.dark }}>
       <div style={{ position: "absolute", left: 150, top: 330, scale: pop(frame, 20, 9) }}><IdBlock size={150} /></div>
-      <div style={{ position: "absolute", left: 150, top: 760, fontFamily: geo, fontWeight: 800, fontSize: 30, letterSpacing: "0.14em", color: "#b8bcc4", ...rise(frame, 34) }}>
-        station of one · fly.io hacksgiving 2026
+      <div style={{ position: "absolute", left: 150, top: 740, width: 470, fontFamily: geo, fontWeight: 800, fontSize: 26, lineHeight: 1.5, letterSpacing: "0.14em", color: "#b8bcc4", ...rise(frame, 34) }}>
+        station of one<br />fly.io hacksgiving 2026
       </div>
-      <div style={{ position: "absolute", left: 720, top: 250, right: 100, display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ position: "absolute", left: 700, top: 230, right: 70, display: "flex", flexDirection: "column", gap: 8 }}>
         {lines.map(([text, t, color]) => (
-          <div key={text} style={{ fontFamily: black, fontSize: 96, lineHeight: 1.08, color, ...rise(frame, t, 60) }}>{text}</div>
+          <div key={text} style={{ fontFamily: black, fontSize: 86, lineHeight: 1.08, color, whiteSpace: "nowrap", ...rise(frame, t, 60) }}>{text}</div>
         ))}
         <div style={{ alignSelf: "flex-start", marginTop: 26, background: C.red, color: C.white, fontFamily: black, fontSize: 120, lineHeight: 1, padding: "10px 34px 16px",
                       boxShadow: `12px 12px 0 ${C.yellow}`, scale: pop(frame, him - 2, 8), transformOrigin: "0 50%" }}>Him.</div>
@@ -102,8 +102,8 @@ export const Hour: React.FC<SceneProps> = ({ p, sp }) => {
   const scan = a.vo + f(1900);
   // the log's rows run from the verdict (left of the score) to the end of the post's text
   const logL = scores.length ? scores[0].x - 80 : 1180, logR = posts.length ? posts[0].x + posts[0].w + 16 : 1560;
-  const logX = (logL + logR) / 2, logY = scores.length ? scores[0].y : 470;
-  const logZoom = (0.94 * 1032) / (logR - logL) / (1032 / shot.w);
+  const logY = scores.length ? scores[0].y : 470;
+  const logCam = fitTop(shot, { x: logL, y: logY - 14, w: logR - logL, h: 400, text: "" }, 1040, SH, 20);
   const pr = frame - a.proof;
   return (
     <AbsoluteFill style={{ backgroundColor: C.paper }}>
@@ -129,7 +129,7 @@ export const Hour: React.FC<SceneProps> = ({ p, sp }) => {
             </div>
           </div>
           <Screen shot={shot} frame={frame} x={800} y={Y} w={1040} h={SH} label={`the real log · ${p.facts.hourLabel}`}
-                  cam={[{ f: a.proof, cx: logX, cy: logY + 190, zoom: logZoom }, { f: a.proof + f(3600), cx: logX, cy: logY + 230, zoom: logZoom }]}
+                  cam={[{ f: a.proof, ...logCam }, { f: a.proof + f(3600), ...logCam, cy: logCam.cy + 14 }]}
                   rings={scores.slice(0, 5).map((m, i) => ({ mark: m, at: a.proof + 10 + i * 9, color: i === 0 ? C.yellow : C.red, pad: 3 }))} />
         </>
       ) : null}

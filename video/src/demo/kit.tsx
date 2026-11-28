@@ -19,6 +19,11 @@ export type RingSpec = { mark: Mark; at: number; until?: number; color?: string;
 /** The centre-y that shows the page from `y` down at this zoom. */
 export const fromTop = (shot: Shot, w: number, h: number, y: number, zoom = 1) => y + (h - 8) / (((w - 8) / shot.w) * zoom) / 2;
 export const center = (m: Mark) => ({ cx: m.x + m.w / 2, cy: m.y + m.h / 2 });
+/** The camera that fits a mark's width in the frame, with the mark's top at the top. */
+export const fitTop = (shot: Shot, m: Mark, w: number, h: number, pad = 16, bezel = 4): { cx: number; cy: number; zoom: number } => {
+  const iw = w - 2 * bezel, ih = h - 2 * bezel, zoom = iw / (m.w + 2 * pad) / (iw / shot.w), s = (iw / shot.w) * zoom;
+  return { cx: m.x + m.w / 2, cy: m.y - pad + ih / (2 * s), zoom };
+};
 
 export const Screen: React.FC<{
   shot: Shot; frame: number; x: number; y: number; w: number; h: number; cam: Key[]; rings?: RingSpec[]; label?: string;

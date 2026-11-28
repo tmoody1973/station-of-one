@@ -2,7 +2,7 @@
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { IdBlock } from "../../IdBlock";
 import { f, wordAt } from "../data";
-import { Bars, Screen, Shapes, Spoken, Tag, center, fade, fromTop, pop, rise } from "../kit";
+import { Bars, Screen, Shapes, Spoken, Tag, center, fade, fitTop, fromTop, pop, rise } from "../kit";
 import { C, H, OUT, W, black, clamp, geo, mono } from "../theme";
 import { findMark, mark } from "./Opening";
 import type { SceneProps } from "./Opening";
@@ -55,7 +55,7 @@ export const SpriteScene: React.FC<SceneProps> = ({ p, sp }) => {
       {frame >= mem - 4 ? (  // "I keep my memory": the front page's Corrections box
         <div style={{ position: "absolute", inset: 0, translate: `0px ${interpolate(frame, [mem - 4, mem + 14], [H, 0], { ...clamp, easing: OUT })}px` }}>
           <Screen shot={front} frame={frame} x={110} y={150} w={1040} h={640} shadow={C.yellow} label="the front page · corrections, every morning"
-                  cam={[{ f: mem, ...center(box), zoom: 2.6 }, { f: mem + f(6000), ...center(box), cy: center(box).cy + 10, zoom: 2.9 }]}
+                  cam={[{ f: mem, ...fitTop(front, box, 1040, 640, 14) }, { f: mem + f(6000), ...fitTop(front, box, 1040, 640, 14), cy: fitTop(front, box, 1040, 640, 14).cy + 30 }]}
                   rings={[{ mark: box, at: mem + 18, color: C.red, pad: 6 }]} />
           <div style={{ position: "absolute", left: 1230, top: 170, width: 600 }}>
             <div style={{ fontFamily: black, fontSize: 250, lineHeight: 0.95, color: C.yellow, ...rise(frame, mem + 20, 70) }}>
@@ -174,8 +174,8 @@ export const Table: React.FC<SceneProps> = ({ p, sp }) => {
             <circle cx="250" cy="250" r={R + 60} fill="none" stroke={C.yellow} strokeWidth="26" strokeDasharray={`${(2 * Math.PI * (R + 60) * pct) / 100} ${CIRC * 3}`} />
           </svg>
           <div style={{ fontFamily: geo, fontWeight: 800, fontSize: 30, letterSpacing: "0.16em", color: C.redText }}>JEV’S RULING</div>
-          <div style={{ fontFamily: black, fontSize: 170, lineHeight: 1, color: C.ink }}>{frame >= a.pct ? `${pct}%` : "…"}</div>
-          <div style={{ fontFamily: geo, fontWeight: 800, fontSize: 36, color: C.ink2 }}>likely true</div>
+          <div style={{ fontFamily: black, fontSize: 170, lineHeight: 1, color: C.ink, opacity: frame >= a.pct ? 1 : 0 }}>{pct}%</div>
+          <div style={{ fontFamily: geo, fontWeight: 800, fontSize: 36, color: C.ink2, opacity: frame >= a.pct ? 1 : 0 }}>likely true</div>
         </div>
       ) : null}
     </AbsoluteFill>
