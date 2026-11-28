@@ -130,3 +130,31 @@ def test_a_script_too_long_for_its_slot_falls_back_to_plain():  # never run into
     long_script = GOOD + " " + " ".join(["The groove keeps rolling here on the station tonight."] * 9)   # about 120 words
     out = script_for(gw(long_script), db(), ST, item("break"), PREV, NEXT, PREFS, FACTS, target_s=25)  # 25 s holds ~62 words
     assert out["sources"] == [] and "Abusey Junction" in out["text"] and len(out["text"].split()) < 60
+
+
+def _n(text):
+    return len(text.split())
+
+
+def test_a_short_break_is_filled_to_its_slot_with_set_lines():  # check 27: the writer writes 30-50 words whatever it's asked
+    out = script_for(gw(), db(), ST, item("break", "12:20"), PREV, NEXT, PREFS, FACTS, target_s=40)   # 40 s holds ~100 words
+    assert out["text"].startswith(GOOD)                              # the host's own break comes first, unchanged
+    assert f"It's 12:20 pm on {ST.name}." in out["text"]             # a time check: no claims
+    assert _n(GOOD) < _n(out["text"]) <= 100                         # longer, never past the slot
+    assert out["text"].count("Keep On") == 1                         # the next song is not announced twice
+
+
+def test_filling_never_runs_past_the_slot():
+    out = script_for(gw(), db(), ST, item("break"), PREV, NEXT, PREFS, FACTS, target_s=22)   # 22 s holds 55 words
+    assert _n(out["text"]) <= 55
+
+
+def test_the_plain_back_announce_is_filled_too():
+    out = script_for(gw(), db(), ST, item("backsell"), PREV, NEXT, PREFS, [], target_s=30)   # no facts: the plain one
+    assert out["text"].startswith("That was") and "It's 12:20 pm" in out["text"] and _n(out["text"]) <= 75
+
+
+def test_no_slot_no_filling_and_ids_are_never_filled():
+    assert script_for(gw(), db(), ST, item("break"), PREV, NEXT, PREFS, FACTS)["text"] == GOOD
+    out = script_for(gw(), db(), ST, item("id", "12:00"), PREV, NEXT, PREFS, FACTS, target_s=60)
+    assert "It's 12" not in out["text"]
