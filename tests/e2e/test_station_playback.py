@@ -232,7 +232,7 @@ def test_finished_queue_rejoins_once_without_repeats(make_page):  # review I4 (n
     # Clock sync (Tarik, Nov 28 5:47 am, "per-song sync"): when what comes next is far ahead of the clock, the player rejoins the
     # song on air at its live second (I5's "never back to what was heard" held before the player followed the clock)
     later = calls(pg, "setQueue")[1:]
-    assert len(later) <= 1 and all(start >= 100 for _, _songs, start in later)
+    assert len(later) == 1 and later[0][2] >= 100  # exactly one rejoin, to the live second (not vacuous: review I3)
 
 
 def test_pause_works_without_isplaying(make_page):  # review I6: isPlaying isn't in the confirmed API
@@ -482,6 +482,8 @@ def test_player_rejoins_the_clock(make_page):  # clock sync Review Focus 1: 10 m
     _, songs, start = calls(pg, "setQueue")[1]
     assert songs[0] == "s1" and start >= 100       # rejoined the song on air, at its live second
     assert not pg.break_fetched                    # the break due in 10 minutes never played early
+    pg.wait_for_timeout(4000)
+    assert len(calls(pg, "setQueue")) == 2 and pg.evaluate("() => window.__mk.queueFetches") <= 2  # no rejoin loop
 
 
 def test_short_wait_then_play(make_page):  # clock sync Review Focus 2: a few seconds early -> a short wait, then on time
@@ -493,3 +495,14 @@ def test_short_wait_then_play(make_page):  # clock sync Review Focus 2: a few se
     assert -1.5 < early < 1.0, f"break started {early:.1f} s before its time"
     assert all(songs[0] != "s1" for _, songs, _ in calls(pg, "setQueue")[1:])  # no rejoin: on to the next block, never back
 
+
+
+def test_a_refused_song_never_loops(make_page):  # review I1: rejoining onto the same refused song, every 3 s, in silence
+    pg, _ = _clock_page(make_page, 240)
+    pg.evaluate("() => { window.__mk.completeAfterQueue = false; window.__mk.failSongs = ['s1'] }")
+    tune(pg)
+    pg.wait_for_timeout(12000)
+    songs = [c[1] for c in calls(pg, "setQueue")]
+    assert sum(1 for s in songs if s[0] == "s1") == 1        # never back onto the refused song
+    assert pg.evaluate("() => window.__mk.queueFetches") <= 1  # no rejoin fetches
+    assert songs[-1][0] == "s2"                              # played on, with short pauses

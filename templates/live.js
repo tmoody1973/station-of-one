@@ -46,17 +46,18 @@
     }
     return segs;
   }
-  // Clock sync (Tarik, Nov 28 5:47 am: "per-song sync"): at each boundary between segments, how to meet the clock.
-  // lead > 0: the player is early. A short wait is exact; lead the schedule left unfilled (a break shorter than its slot,
-  // a skipped item; slackMs, kept by the player) plays through with no dead air; late by under 30 s, start that far in;
-  // anything else rejoins live (the 47-minutes-early case). Never acts inside a segment that is playing.
-  const WAIT_MS = 10000, SEEK_MS = 30000, ON_TIME_MS = 500;
+  // Clock sync (Tarik, Nov 28 5:47 am: "per-song sync"; 7:45 am: catch up with short pauses): at each boundary between
+  // segments, how to meet the clock. lead > 0: the player is early. Lead the schedule left unfilled (a break shorter than its
+  // slot, a skipped or refused item; slackMs, kept by the player) is repaid in pauses of at most 4 s, a few seconds at each
+  // boundary; other lead under 10 s is waited out exactly. Late by under 2.5 s (Apple's load time) plays as is; under 30 s,
+  // starts that far in. Anything else rejoins live (the 47-minutes-early case). Never acts inside a playing segment.
+  const WAIT_MS = 10000, CATCHUP_MS = 4000, LATE_OK_MS = 2500, SEEK_MS = 30000, ON_TIME_MS = 500;
   function syncAction(seg, nowMs, slackMs = 0) {
     const lead = Date.parse(seg.starts_at) - nowMs;
-    if (Number.isNaN(lead) || Math.abs(lead) < ON_TIME_MS) return { kind: "play", ms: 0 };
+    if (Number.isNaN(lead) || (lead < ON_TIME_MS && -lead < LATE_OK_MS)) return { kind: "play", ms: 0 };
     if (lead > 0) {
-      if (lead < WAIT_MS) return { kind: "wait", ms: lead };
-      return lead <= slackMs ? { kind: "play", ms: 0 } : { kind: "rejoin", ms: lead };
+      if (lead <= slackMs) return { kind: "wait", ms: Math.min(lead, CATCHUP_MS) };
+      return lead < WAIT_MS ? { kind: "wait", ms: lead } : { kind: "rejoin", ms: lead };
     }
     return -lead < SEEK_MS ? { kind: "seek", ms: -lead } : { kind: "rejoin", ms: -lead };
   }

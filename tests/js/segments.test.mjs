@@ -59,10 +59,12 @@ test("test_waits_a_few_seconds_when_early", () => {
 test("test_seeks_in_when_late", () => {
   assert.deepEqual(syncAction(seg(100), T0 + 112 * 1000, 0), { kind: "seek", ms: 12000 });
   assert.equal(syncAction(seg(100), T0 + 100.2 * 1000, 0).kind, "play");  // on time
+  assert.equal(syncAction(seg(100), T0 + 102 * 1000, 0).kind, "play");    // 2 s late is Apple's load time: never clip an intro
 });
 
-test("test_plays_through_leftover_near_a_fixed_point", () => {  // a break shorter than its slot: no dead air
-  assert.deepEqual(syncAction(seg(100), T0 + 60 * 1000, 45000), { kind: "play", ms: 0 });
+test("test_plays_through_leftover_near_a_fixed_point", () => {  // a break shorter than its slot: short pauses repay it (Tarik, 7:45 am)
+  assert.deepEqual(syncAction(seg(100), T0 + 60 * 1000, 45000), { kind: "wait", ms: 4000 });   // 40 s early: 4 s now, the rest later
+  assert.deepEqual(syncAction(seg(100), T0 + 97 * 1000, 45000), { kind: "wait", ms: 3000 });   // the last 3 s
   assert.equal(syncAction(seg(100), T0 + 60 * 1000, 30000).kind, "rejoin");  // more lead than the schedule left unfilled
 });
 

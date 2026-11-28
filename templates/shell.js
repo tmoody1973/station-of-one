@@ -30,7 +30,7 @@
   let segs = [], inVoice = false, segTok = 0, starting = false;
   // Clock sync: lead the player has accepted (ms) — time the schedule planned but the audio left unfilled (a break shorter
   // than its slot, a skipped item). That lead plays through with no dead air; more than this, or unexplained lead, rejoins live.
-  let ahead = 0, cur = null, waitTok = 0;  // waitTok: a boundary wait in progress (the clock timer must not advance past it)
+  let ahead = 0, cur = null, waitTok = 0, lastRejoin = 0;  // waitTok: a boundary wait in progress (the clock timer must not advance past it)
   const AHEAD_MAX = 120000;
   const unfilled = (seg, playedS = 0) => Math.max(0, ((seg && seg.ms) || 0) - playedS * 1000);
   let blockFailed = false, voicesPlayed = 0, lastSkip = null;  // a break never back-announces a song that didn't play here  // segTok: only the segment playing now may advance the player (review C2)
@@ -123,7 +123,7 @@
     }
     try { await mk.skipToNextItem(); } catch (e) { await failed(e); }
   }
-  async function join(fromEnd = false, my = gen) {  // tune in at the song and second that are live now
+  async function join(fromEnd = false, my = gen, auto = false) {  // tune in at the song and second that are live now
     if (joining || !station) return;
     joining = true;
     try {
@@ -136,8 +136,9 @@
       if (fromEnd && lastStart) items = items.filter((it) => Date.parse(it.starts_at) > lastStart);
       segs = window.woneLive.liveSegments(items, Date.now());
       if (!segs.length) { say("Nothing is scheduled right now."); return; }
-      if (fromEnd) { segs[0].startTime = 0; segs[0].offset = 0; } else { ahead = 0; cur = null; }  // tuned in live: on the clock
-      errors = 0;
+      if (fromEnd) { segs[0].startTime = 0; segs[0].offset = 0; }
+      else { cur = null; ahead = Math.max(0, Date.parse(segs[0].starts_at) - Date.now()); }  // tuned in inside an unfilled slot: that lead is explained
+      if (!auto) errors = 0;  // an automatic rejoin keeps the count, so refused songs still stop at three
     } finally { joining = false; }
     await nextSegment(my, fromEnd);  // a fresh tune-in starts at the live second; after the queue ran out, sync like any boundary
   }
@@ -148,8 +149,12 @@
     if (cur) { ahead += cur.gap_ms || 0; cur = null; }  // unvoiced slots inside or after the segment that just ended
     if (!seg) { rejoinAt = Date.now() + 30000; return join(true, my); }  // the published queue ran out: fetch what's next
     if (sync) {  // meet the clock at the boundary, never inside a segment (clock sync plan, Task 2)
-      const act = window.woneLive.syncAction(seg, Date.now(), Math.min(ahead, AHEAD_MAX));
-      if (act.kind === "rejoin") { ahead = 0; lastStart = 0; segs = []; return join(false, my); }
+      // after a refused song the lead is explained however long: play on, never rejoin onto the same refused song (review I1)
+      const act = window.woneLive.syncAction(seg, Date.now(), blockFailed ? Infinity : Math.min(ahead, AHEAD_MAX));
+      if (act.kind === "rejoin" && Date.now() - lastRejoin > 30000) {  // at most one automatic rejoin every 30 s
+        lastRejoin = Date.now(); ahead = 0; lastStart = 0; segs = [];
+        return join(false, my, true);
+      }
       if (act.kind === "wait") {
         waitTok = tok;
         await new Promise((ok) => setTimeout(ok, act.ms));
@@ -157,7 +162,7 @@
         if (my !== gen || tok !== segTok) return;  // a tap or a leave while waiting wins
       }
       if (act.kind === "seek") seg = { ...seg, startTime: Math.floor(act.ms / 1000), offset: act.ms / 1000 };
-      ahead = act.kind === "play" ? Math.max(0, Date.parse(seg.starts_at) - Date.now()) : 0;
+      ahead = Math.max(0, Date.parse(seg.starts_at) - Date.now());  // what a short pause didn't repay carries to the next boundary
     }
     cur = seg;
     lastStart = Date.parse(seg.last_at || seg.starts_at);  // a block resumes after its last song, never inside it (I5)
@@ -252,6 +257,7 @@
   $("wone-skip-song")?.addEventListener("click", () => {  // absent on older pages (C1)
     if (!station) return;
     if (inVoice) { voice.pause(); return voiceDone(); }  // skip the break: on to the next block
+    if (waitTok) return;  // a pause between segments: nothing is playing to skip (review M4)
     ahead += Math.max(0, ((mk.currentPlaybackDuration || 0) - (mk.currentPlaybackTime || 0)) * 1000);  // the listener's skip: play on
     mk.skipToNextItem().catch((e) => failed(e));
   });
