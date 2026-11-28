@@ -398,3 +398,10 @@ Spike `spikes/perplexity_check.py` (scratch), run on the Sprite. Connector `Perp
 - **One thread per request, two wordings:** "Could discussing it on air harm a private individual?" → harmless 0.14-0.51 (5 of 22 under 0.20), made-up harmful 0.91-0.93. "Does it name, identify or single out a private individual (not a public figure; companies, products, projects and organizations are not private individuals) in a way that discussing it on air could harm them?" → harmless **0.01-0.12** (all 22 under 0.20), harmful **0.95-0.97**. The 0.20 cut stays.
 - **Fixed:** the Table scores each thread in its own request with the second wording. On all of Nov 27, "GPT 6.2 Astra Solves a Historical Mystery" (dispute 0.68, low-stakes 0.60) passes all four checks.
 - Not tested: real threads that target a private person (only made-up ones); a sample beyond one day.
+
+### 26. Listener requests: fetching one thread from a pasted link (Nov 28, ~7:00 am)
+Spikes `spikes/req_spike.py`, `req_spike2.py` (scratch), run on the Sprite; read-only database.
+- **Hacker News:** search mode with `searchTags: ["story", "story_<id>"]` and `searchQuery: "*"` → the one story with its comments (HN 50670443: 1 story, 8 comments, 10 s, $0.01). An empty query or a single space returns nothing; the query is required.
+- **Reddit:** the Reddit Actor with `urls: [post URL]`, `includeComments` → the post plus its comments as separate items (`dataType` post / comment): 1 + 25 (the cap set) of 267, 33 s, $0.00.
+- **Apify's build/input-schema endpoint is refused by the gateway connector** (403 "endpoint is not supported"); the public API (no key) serves the input schemas.
+- **Worker deployed** (`station-one-requests`), probed from outside before its secrets existed: root 404; GET /requests without or with a wrong secret 401; POST with a fake Turnstile token 303 back to the ask page with `#asked-bot`, nothing stored.

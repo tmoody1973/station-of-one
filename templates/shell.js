@@ -305,6 +305,7 @@
       const next = doc.querySelector("main"), here = document.querySelector("main");
       const nextBar = doc.getElementById("wone-player");
       if (!next || !here || !nextBar) throw new Error("not a shell page");
+      if (doc.documentElement.hasAttribute("data-full-load")) throw new Error("full load");  // e.g. Ask The Table: its bot check's script must run
       if (!doc.querySelector(".strip-panel")) throw new Error("older page");  // its old styles would restyle the bar and strip  // e.g. an archive page built before the shell
       root.dataset.default = nextBar.dataset.default || "{}";  // the bar's ▶ plays this page's own audio
       if (!item) label.textContent = JSON.parse(root.dataset.default).label || "ONE 1.0 FM";
