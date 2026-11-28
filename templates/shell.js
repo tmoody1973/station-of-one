@@ -483,7 +483,8 @@
   document.addEventListener("wone:page", markNow);
   // The menu marks the section you're in (News covers past newscasts, stories and The Table; Music covers the
   // stations, playlists and picks). Set from the address, since the header stays put while pages swap.
-  const section = (path) => (/\/(music|radio|playlists|m)\//.test(path) ? "music" : /\/control-room\//.test(path) ? "control"
+  const section = (path) => (/\/(music|radio|playlists|m)\//.test(path) ? "music" : /\/(shows|table)\//.test(path) ? "shows"
+    : /\/control-room\//.test(path) ? "control"
     : /\/settings\//.test(path) ? "settings" : "news");
   function markNav() {
     const here = section(location.pathname);

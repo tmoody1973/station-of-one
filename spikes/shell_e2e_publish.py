@@ -39,6 +39,9 @@ pages["radio/rhythm-lab/index.html"] = station_page(_db, load_station("rhythm-la
 pages["radio/jazz/index.html"] = station_page(_db, load_station("jazz"), prefs, _dt.now(_UTC))  # ONE Jazz, 24/7 since Nov 27
 pages["playlists/index.html"] = playlists_page(_db, _dt.now(_UTC), prefs)
 pages["music/index.html"] = pg.render_hub(stations_json(prefs, n)["stations"], pg.latest_picks(Path("data/picks"), today=n["id"][:10]), prefs)
+from station.steps import shows as _sh  # Shows (decision 015), from the real Table folders (read only)
+pages["shows/index.html"] = _sh.render_shows(_sh.latest_episodes(n, pg.table_episodes(Path("data/table")), prefs), prefs)
+pages["shows/the-table/index.html"] = _sh.render_table_show(_sh.table_days(Path("data/table")), prefs)
 pages["old/index.html"] = '<!doctype html><title>an older page</title><main><p>an older page, built before the shell</p><audio src="/x.mp3"></audio></main>'
 pages["broken/index.html"] = '<!doctype html><title>no main here</title><p>deliberately has no main element</p>'
 
