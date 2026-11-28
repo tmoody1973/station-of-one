@@ -36,11 +36,45 @@ Keep the clips real: record from the live pages, not mockups.
 - The terminal and Box shots: check nothing secret is on screen (tokens, emails, other folders) before recording.
 - Listener requests are switched off: do not show the request form unless it is switched on and tested.
 
-## Post text
+## The finished video (Nov 28)
 
-Fits X (280 with the link shortened) and Bluesky (300); LinkedIn and Reddit can take the longer story from the description.
+`video/out/station-of-one-demo.mp4` (1080p, 2:56, the station narrates in the Gemini voice Puck, which no show on the site uses) and
+`video/out/station-of-one-thumbnail.png`. Built by `docs/superpowers/plans/2026-11-28-demo-video.md`: `spikes/demo_capture.mjs` (live captures),
+`spikes/demo_vo.py` (narration, on the Sprite), `spikes/demo_assets.py` (clips and every on-screen number, read from the pages), then
+`cd video && npx remotion render src/demo/index.ts Demo out/station-of-one-demo.mp4 --props=public/demo/props.json`.
+The background music was generated with ElevenLabs on Tarik's Mac, outside the Sprite; it is not a Sprites connector.
 
-> 20 years on the radio. For #Hacksgiving I built a station with one listener: an agent on a @flydotio Sprite makes my hourly newscast, grades its own calls, and programs my 13 years of playlists like a program director. https://patient-mountain-3400.fly.storage.tigris.dev/index.html
+## Post text (X, long post; Tarik has Premium)
+
+Handles read from each company's own site on Nov 28. Gemini and Apple Music are left as plain text (no product handle confirmed).
+`#Hacksgiving` is not named on the event page. Update "This morning it said 0 of 5" from the front page's Corrections box on the day of posting.
+
+> I've been on the radio for 20 years. This week I built a station with exactly one listener: me.
+>
+> It's called ONE, 1.0 FM, and an agent runs it on a @flydotio Sprite. In the video the station explains itself, in a synthetic voice, which felt right.
+>
+> Every hour it reads the public posts I'd normally scroll past (about 1,300 a day) and makes me a newscast. The part I care about most is who decides. A language model writes the words, but it doesn't get to pick what airs. Jev, from @typesafeai, answers plain questions about each post with a probability. Will this still matter in a week? Could airing it hurt a private person? Then ordinary code applies the rule. You can read every one of those calls in the control room.
+>
+> It also keeps score on itself. Each morning the front page shows how last week's picks held up. This morning it said 0 of 5. I left it up.
+>
+> Then there's the music. I gave it 13 years of my Rhythm Lab playlists, and it programs them around the clock the way a program director would, with a music meeting and hour clocks. There's a jazz station too. The hosts between songs are synthetic. One of the station IDs says "Listener-supported. Listener, singular."
+>
+> And every morning two synthetic voices argue about the pettiest thing on the internet from the day before. One of them is called the Uncle. He has theories. Jev referees.
+>
+> Eleven connectors do the work, and no API key lives in the Sprite or the repo. @apify scrapes the sources. @pinecone catches the same story told twice. @ollama writes. Google Gemini voices it. @TigrisData hosts the pages and @Box archives every decision. @DeepgramAI times the captions, @perplexity_ai finds the facts the music hosts cite, and @AnthropicAI's Claude picks the repair when a step fails. Apple Music's catalog matches the songs.
+>
+> If you open it and it says "A quiet hour," that's the station telling you nothing new cleared the bar.
+>
+> #Hacksgiving
+> https://patient-mountain-3400.fly.storage.tigris.dev/index.html
+
+## Form answers
+
+**What does your agent do?** It runs a radio station with exactly one listener: me. Every hour, on a Fly.io Sprite, it reads the public posts I'd otherwise scroll past, lets TypeSafe AI's Jev decide what makes air, and publishes a newscast in synthetic voices. Around the clock it also programs two music stations, and every morning it grades its own past calls in public.
+
+**Which Sprites connector (or connectors) did you use?** Apify, TypeSafe AI (Jev), Ollama Cloud, Google Gemini, Pinecone, Box, Tigris, Deepgram and Anthropic, plus two Custom API connectors (Apple Music and Perplexity). No API key lives in the Sprite or the repo.
+
+**Anything else?** See the answer drafted Nov 28 (the session's third form answer): 20 years in radio and the "a model never chooses what airs" rule; "A quiet hour" is on purpose; Corrections reads 0 of 5 (update on the day); music plays through the listener's own Apple Music; the About page (`/about/index.html`); the Uncle and the Weird Uncle Award.
 
 ## Before posting
 
