@@ -12,6 +12,7 @@ from station.steps.page import (ARCHIVE_PATH, _clock, _date_label, _duration, _h
 
 SHOWS_PATH = "shows/index.html"
 TABLE_SHOW_PATH = "shows/the-table/index.html"
+ASK_PATH = "shows/the-table/ask/index.html"  # listener requests (decision 017)
 
 
 def shows(prefs: Prefs) -> list[dict]:
@@ -69,9 +70,15 @@ def render_shows(cards: list[dict], prefs: Prefs) -> str:
                                                    station=prefs.station)
 
 
-def render_table_show(days: list[dict], prefs: Prefs) -> str:
+def render_table_show(days: list[dict], prefs: Prefs, requests: dict | None = None) -> str:
     show = next(s for s in shows(prefs) if s["id"] == "the-table")
     eps = [d["episode"] for d in days if d["episode"]]
     return env().get_template("show.html").render(show=show, days=[{**d, "card": table_card(d["episode"]) if d["episode"] else None}
                                                                    for d in days],
-                                                  record=eps[0]["record"] if eps else None, station=prefs.station)
+                                                  record=eps[0]["record"] if eps else None, station=prefs.station, requests=requests,
+                                                  ask_page="/" + ASK_PATH if prefs.requests and prefs.requests.open else None)
+
+
+def render_ask(prefs: Prefs) -> str:
+    return env().get_template("ask.html").render(ask=prefs.requests, station=prefs.station,
+                                                 first_newscast=_clock(prefs.station.first_newscast))

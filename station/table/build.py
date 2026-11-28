@@ -60,7 +60,8 @@ def episode_record(day: str, topic: dict, drafted: dict, ruled: dict, timings: l
             "chapters": [{"title": t["title"], "start_ms": t["start_ms"], "end_ms": t["end_ms"]} for t in timings],
             "audio": {"duration_ms": timings[-1]["end_ms"] if timings else 0, "bytes": mp3.stat().st_size,
                       "key": f"audio/table-{asm.audio_key(day, mp3).removeprefix('audio/')}"},
-            "voices_synthetic": True, "thin": bool(topic.get("scores", {}).get("thin"))}
+            "voices_synthetic": True, "thin": bool(topic.get("scores", {}).get("thin")),
+            "requested": bool(topic.get("scores", {}).get("requested"))}
 
 
 def table_path(day: str) -> str:

@@ -399,6 +399,13 @@ Spike `spikes/perplexity_check.py` (scratch), run on the Sprite. Connector `Perp
 - **Fixed:** the Table scores each thread in its own request with the second wording. On all of Nov 27, "GPT 6.2 Astra Solves a Historical Mystery" (dispute 0.68, low-stakes 0.60) passes all four checks.
 - Not tested: real threads that target a private person (only made-up ones); a sample beyond one day.
 
+### 26. Listener requests: fetching one thread from a pasted link (Nov 28, ~7:00 am)
+Spikes `spikes/req_spike.py`, `req_spike2.py` (scratch), run on the Sprite; read-only database.
+- **Hacker News:** search mode with `searchTags: ["story", "story_<id>"]` and `searchQuery: "*"` → the one story with its comments (HN 50670443: 1 story, 8 comments, 10 s, $0.01). An empty query or a single space returns nothing; the query is required.
+- **Reddit:** the Reddit Actor with `urls: [post URL]`, `includeComments` → the post plus its comments as separate items (`dataType` post / comment): 1 + 25 (the cap set) of 267, 33 s, $0.00.
+- **Apify's build/input-schema endpoint is refused by the gateway connector** (403 "endpoint is not supported"); the public API (no key) serves the input schemas.
+- **Worker deployed** (`station-one-requests`), probed from outside before its secrets existed: root 404; GET /requests without or with a wrong secret 401; POST with a fake Turnstile token 303 back to the ask page with `#asked-bot`, nothing stored.
+
 ### 27. Clock sync rehearsal: breaks written to their slot, measured (Nov 28, ~7:12 am)
 `spikes/clock_rehearsal.py` (scratch) on a copy of the database (`/tmp/rehearsal-clock.db`), the next 2 hours of breaks un-voiced and voiced again with the slot-length writer (Task 1); audio on the Sprite only.
 - **ONE Jazz:** 6 of 6 voiced in 48 s; audio 55-70% of the slot, short by 7.8-14.0 s (median 10.9 s).

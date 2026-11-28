@@ -32,6 +32,8 @@ main.wrap{padding-top:34px;padding-bottom:56px;display:flex;flex-direction:colum
   <h1>{{ show.name }}</h1>
   <span class="cadence">{{ show.cadence }}</span>
   <p>{{ show.about }}</p>
+  {% if ask_page %}<a class="btn-dark" href="{{ ask_page }}" style="align-self:flex-start;margin-top:14px;display:inline-block">Ask The Table →</a><br>{% endif %}
+  {% if requests %}<p style="margin:10px 0 0;font-weight:700">Listener requests, last 7 days: {{ requests.asked }} asked, {{ requests.aired }} aired</p>{% endif %}
   {% if record %}<span class="record">Season record: Anchor {{ record.anchor }}, Uncle {{ record.uncle }}, draws {{ record.draw }}</span>{% endif %}
 </section>
 
@@ -42,7 +44,7 @@ main.wrap{padding-top:34px;padding-bottom:56px;display:flex;flex-direction:colum
   {% for d in days %}
     {% if d.card %}
     <li class="ep">
-      <span class="when">{{ d.label }}{% if d.episode.thin %} · a thinner day{% endif %}</span>
+      <span class="when">{{ d.label }}{% if d.episode.requested %} · requested by a listener{% endif %}{% if d.episode.thin %} · a thinner day{% endif %}</span>
       <a class="q" href="{{ d.card.page }}">{{ d.card.title }}</a>
       <div class="row">
         <button class="btn-dark" data-play='{{ d.card.play | tojson }}' aria-label="Play {{ d.card.title }}">▶ Play · {{ d.card.length }}</button>

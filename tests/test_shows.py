@@ -1,5 +1,6 @@
 """Shows (plan 2026-11-28-shows): the list of shows, the Table's days, and the front page's latest episodes."""
 import json
+import re
 
 from station.config import load_prefs
 from station.steps.shows import latest_episodes, shows, table_days
@@ -97,3 +98,37 @@ def test_table_episode_page_links_to_its_show():
     from station.table.build import render_table
     from tests.test_shell_templates import _with_content
     assert 'href="/shows/the-table/index.html"' in _with_content()["table"]
+
+
+ASK = {"post_url": "https://station-one-requests.example.workers.dev/request", "site_key": "0x4AAAAAAA-public-site-key",
+       "connection": "conn123"}
+
+
+def test_requests_block_is_optional():
+    from dataclasses import replace
+    prefs = load_prefs()
+    assert replace(prefs, requests=None).requests is None  # the field exists
+    from station.config import Requests
+    assert Requests().post_url is None
+
+
+def test_ask_page_has_the_form_and_the_bot_check():
+    from dataclasses import replace
+    from station.config import Requests
+    from station.steps.shows import render_ask
+    html = render_ask(replace(load_prefs(), requests=Requests(**ASK)))
+    assert f'action="{ASK["post_url"]}"' in html and 'method="post"' in html
+    assert f'data-sitekey="{ASK["site_key"]}"' in html and 'name="topic"' in html and 'name="link"' in html
+    assert re.findall(r"<script[^>]*>", html) == ['<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer>',
+                                                 '<script src="/shell.js" defer>']
+    assert "data-full-load" in html  # the shell loads it whole, so the bot check's script runs
+    for outcome in ("ok", "bot", "slow", "full", "bad"):
+        assert f'id="asked-{outcome}"' in html
+
+
+def test_ask_link_only_when_requests_are_set_up(tmp_path):
+    from dataclasses import replace
+    from station.config import Requests
+    from station.steps.shows import render_table_show
+    assert "/shows/the-table/ask/" not in render_table_show([], load_prefs())
+    assert 'href="/shows/the-table/ask/index.html"' in render_table_show([], replace(load_prefs(), requests=Requests(**ASK)))

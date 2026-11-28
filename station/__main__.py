@@ -309,6 +309,21 @@ def cmd_video(run: Path) -> None:
                           hot_topics_skipped=len(made["skipped"]))
 
 
+def _requested_threads(gw, db, prefs, req_log: Path, rec) -> list:
+    """Listener requests (decision 017): none until the requests connector is set up; a failure never stops the Table."""
+    if not (prefs.requests and prefs.requests.connection):
+        return []
+    from station.table import requests as rq
+    try:
+        found = rq.requested_threads(gw, db, rq.new_requests(rq.fetch(gw, prefs.requests.connection), req_log), req_log,
+                                     datetime.now(UTC), run=rq.run_actor)
+    except Exception as e:  # noqa: BLE001
+        rec.notes.append(f"Listener requests unavailable: {type(e).__name__}.")
+        return []
+    rec.counts["requested_threads"] = len(found)
+    return found
+
+
 def cmd_table_topic(run: Path) -> None:
     from station.table import topic as topic_mod
     from station.table.threads import threads
@@ -317,15 +332,23 @@ def cmd_table_topic(run: Path) -> None:
     prefs = load_prefs()
     log = RunLog.open(run / "run_log.json", run_id=run.name)
     with log.step("topic", "TypeSafe Jev") as rec:
+        req_log = run.parent / "requests.json"
         with closing(_db()) as db:
-            ts = threads(db, run.name, prefs.station.timezone)
-            scored, model = topic_mod.score_threads(Gateway(), ts) if ts else ([], None)
+            gw = Gateway()
+            asked = _requested_threads(gw, db, prefs, req_log, rec)
+            ids = {t.story.id for t in asked}
+            ts = asked + [t for t in threads(db, run.name, prefs.station.timezone) if t.story.id not in ids]  # requests first
+            scored, model = topic_mod.score_threads(gw, ts) if ts else ([], None)
+            scored = [{**s, "requested": True} if s["story_id"] in ids else s for s in scored]
             asked_at = datetime.now(UTC).isoformat()
             for s in scored:  # every Jev answer is logged with its probability
                 for key, qid in (("dispute", "table_dispute"), ("low_stakes", "table_low_stakes"), ("hot_topic", "hot_topic"),
                                  ("private_harm", "table_private_harm")):
                     record_decision(db, s["story_id"], qid, {"type": "noul", "noul": s[key]}, model, asked_at)
         chosen = topic_mod.pick_topic(scored, harm_max=prefs.thresholds.private_harm_max_probability)
+        if ids:
+            from station.table.requests import mark_outcomes
+            mark_outcomes(req_log, chosen["story_id"] if chosen else None)
         if not ts:
             out = {"none": True, "reason": "no thread with 6 or more comments"}
         elif chosen is None:

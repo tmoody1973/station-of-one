@@ -10,7 +10,7 @@ import json
 import re
 import unicodedata
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -454,12 +454,19 @@ def page(run: Path, prefs: Prefs, runs_root: Path = RUNS_ROOT, beat_counts: dict
     archive_page.parent.mkdir(parents=True, exist_ok=True)
     archive_page.write_text(render_archive(all_newscasts(runs_root, current=current["id"]), prefs))
     from station.steps import shows as sh
+    from station.table.requests import week_counts
     table_root = Path(os.environ.get("STATION_TABLE", "data/table"))
     show_pages = [site / sh.SHOWS_PATH, site / sh.TABLE_SHOW_PATH]  # Shows (decision 015)
     for path, html in zip(show_pages, (sh.render_shows(sh.latest_episodes(current, episodes, prefs), prefs),
-                                       sh.render_table_show(sh.table_days(table_root), prefs))):
+                                       sh.render_table_show(sh.table_days(table_root), prefs,
+                                                            requests=week_counts(table_root / "requests.json", datetime.now(UTC))))):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html)
+    if prefs.requests and prefs.requests.open:  # the form exists only once the requests Worker is set up (decision 017)
+        ask = site / sh.ASK_PATH
+        ask.parent.mkdir(parents=True, exist_ok=True)
+        ask.write_text(sh.render_ask(prefs))
+        show_pages.append(ask)
     feed = site / "feed.xml"
     mp3 = run / "newscast.mp3"
     feed.write_text(render_feed(current, prefs, mp3.stat().st_size if mp3.exists() else 0, episodes))

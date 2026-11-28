@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-full-load>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logo-one.png" type="image/png">
+<title>Ask The Table · {{ station.name }}</title>
+<meta name="description" content="Suggest what The Table on ONE 1.0 FM argues about next.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+{% include "_bauhaus.css" %}
+main.wrap{padding-top:34px;padding-bottom:56px;display:flex;flex-direction:column;gap:28px;max-width:760px}
+.intro h1{margin:0;font-size:52px;font-weight:800;line-height:1}
+.intro p{margin:12px 0 0;font-size:18px;color:var(--ink-2);max-width:62ch}
+.intro .crumb{font-weight:700;text-decoration:none}.intro .crumb:hover{text-decoration:underline}
+.ask{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--yellow);padding:22px;display:flex;flex-direction:column;gap:16px}
+.ask label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.ask input{font:inherit;font-weight:400;padding:10px 12px;border:2px solid var(--ink);background:var(--paper)}
+.ask .hint{font-size:14px;color:var(--ink-2);font-weight:400}
+.outcome{display:none;border:2px solid var(--ink);padding:12px 16px;font-weight:700}
+.outcome:target{display:block}
+#asked-ok{background:var(--yellow)}
+.rules{margin:0;padding-left:20px;color:var(--ink-2);line-height:1.6}
+@media (max-width:640px){.intro h1{font-size:38px}}
+</style>
+</head>
+<body>
+{% set masthead_line = "Ask The Table" %}{% include "_masthead.html" %}
+<main class="wrap">
+<section class="intro">
+  <a class="crumb" href="/shows/the-table/index.html">← The Table</a>
+  <h1>Ask The Table</h1>
+  <p>Suggest the next argument: a topic, or a link to one Hacker News or Reddit thread. The Table reads requests at {{ first_newscast }} each morning.</p>
+</section>
+
+<p class="outcome" id="asked-ok">Thanks. The Table reads requests at {{ first_newscast }}; Jev judges each one like any thread.</p>
+<p class="outcome" id="asked-bot">The check that you're a person didn't pass. Please try again.</p>
+<p class="outcome" id="asked-slow">Too many sends from your connection. Try again in a minute.</p>
+<p class="outcome" id="asked-full">Today's requests are full. Try again tomorrow.</p>
+<p class="outcome" id="asked-bad">That didn't fit: a topic of 3 to 120 characters, or a link to one Hacker News or Reddit thread.</p>
+
+<form class="ask" method="post" action="{{ ask.post_url }}">
+  <label>A topic <span class="hint">3 to 120 characters, e.g. "tabs or spaces"</span>
+    <input name="topic" maxlength="120" autocomplete="off"></label>
+  <label>Or a thread link <span class="hint">news.ycombinator.com/item?id=… or reddit.com/r/…/comments/…</span>
+    <input name="link" type="url" inputmode="url" autocomplete="off"></label>
+  <div class="cf-turnstile" data-sitekey="{{ ask.site_key }}"></div>
+  <button class="btn-dark" type="submit">Send to The Table</button>
+</form>
+
+<section>
+  <h2 class="marker sq"><span class="num">1</span><span class="lbl">What happens next</span></h2>
+  <ul class="rules">
+    <li>The station looks for public threads that match, and Jev scores them like any other: a real two-sided dispute, low-stakes, never a hot topic, never about a private person.</li>
+    <li>Only a thread that clears the usual bar airs, marked "Requested by a listener".</li>
+    <li>What you type is never published and never given to the writer. Nothing about you is stored.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>The Table on ONE is machine-edited from public comments; voices are synthetic.</span>
+  <span>{{ station.call_sign }} {{ station.frequency }} is a fictional station.</span>
+</footer>
+</main>
+{% set player_default = {} %}{% include "_player.html" %}
+</body>
+</html>
