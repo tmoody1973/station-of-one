@@ -42,7 +42,7 @@ main.wrap{padding-top:34px;padding-bottom:56px;display:flex;flex-direction:colum
   {% for d in days %}
     {% if d.card %}
     <li class="ep">
-      <span class="when">{{ d.label }}</span>
+      <span class="when">{{ d.label }}{% if d.episode.thin %} · a thinner day{% endif %}</span>
       <a class="q" href="{{ d.card.page }}">{{ d.card.title }}</a>
       <div class="row">
         <button class="btn-dark" data-play='{{ d.card.play | tojson }}' aria-label="Play {{ d.card.title }}">▶ Play · {{ d.card.length }}</button>

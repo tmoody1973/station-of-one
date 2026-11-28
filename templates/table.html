@@ -34,6 +34,7 @@ footer{flex-direction:column;gap:6px}
   <h1>{{ ep.question }}</h1>
   <p class="muted" style="margin:0">From a {{ ep.thread.source }} thread: <a href="{{ ep.thread.url | safe_url }}" rel="noopener" target="_blank">{{ ep.thread.title }}</a>.
     The Anchor argues: {{ ep.positions.anchor }} The Uncle argues: {{ ep.positions.uncle }}</p>
+  {% if ep.thin %}<p class="muted" style="margin:0;font-weight:700">A thinner day: no thread in yesterday's feeds cleared Jev's usual bar for a real, low-stakes dispute, so this is the best one that cleared half of it.</p>{% endif %}
 </div>
 <section class="listen">
   <div class="chapters">{% for c in ep.chapters %}<button {{ play("/" ~ ep.audio.key, ep.question, "The Table", c.start_ms / 1000, ep.chapters, "table") }}>{{ c.title }} · {{ c.start_ms | duration }}</button>{% endfor %}</div>

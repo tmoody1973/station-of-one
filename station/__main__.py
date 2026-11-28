@@ -338,6 +338,8 @@ def cmd_table_topic(run: Path) -> None:
         rec.counts.update(threads=len(ts), scored=len(scored), picked=out.get("story", {}).get("title"))
         if out.get("none"):
             rec.notes.append(f"No episode today: {out['reason']}.")
+        elif chosen.get("thin"):
+            rec.notes.append("A thinner day: no thread cleared 0.6 on both; the best safe one over 0.5 airs.")
 
 
 def cmd_table_argue(run: Path) -> None:
