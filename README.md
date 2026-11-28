@@ -149,3 +149,9 @@ The network steps need the Sprites connector gateway, so they run on a Sprite wi
 - `docs/LATER.md`: work agreed for after the hackathon (moving the site to Next.js, a native iPhone app for crossfades, loading the 24 held jazz tracks).
 
 Station identity: ONE at 1.0 FM, an invented frequency. It was WONE until Nov 27; real US call signs start with K or W, so the station now uses no call letters at all (`docs/decisions/011-rename-to-one.md`).
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE), copyright 2026 Tarik Moody.
+
+Not covered by it, because it is not ours to license: `docs/reference/gemini-tts-prompting.md` (Google's documentation, kept verbatim for reference), the posts, publisher photos and music the station links to or plays through each listener's own accounts, and the libraries in `video/` and elsewhere, which keep their own licenses. The Rhythm Lab Radio library is not in this repository.
