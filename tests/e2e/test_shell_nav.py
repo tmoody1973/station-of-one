@@ -238,3 +238,7 @@ def test_past_newscasts_sit_under_news(page):  # Tarik, Nov 28 5:56 am: past new
     assert page.evaluate(nav) == ["News"] and "Past newscasts" in page.locator("main .crumb").text_content()
     _click(page, "#wone-strip a.st-now[href*='/radio/jazz/']")
     assert page.evaluate(nav) == ["Music"]                                 # the marker follows page swaps
+    _click(page, "header.site nav a[href='/shows/index.html']")            # Shows (decision 015): its own section, never News too
+    assert page.evaluate("() => location.pathname").endswith("/shows/index.html") and page.evaluate(nav) == ["Shows"]
+    _click(page, "main a[href='/shows/the-table/index.html']")
+    assert page.evaluate(nav) == ["Shows"]
