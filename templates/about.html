@@ -30,6 +30,7 @@ table{border-collapse:collapse;width:100%;font-size:16px;background:var(--card);
 th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--ink)}
 th{font-size:12px;letter-spacing:.12em;text-transform:lowercase}
 td:first-child{font-weight:700;white-space:nowrap}
+table.ask td:first-child{white-space:normal;width:34%}table.ask td:nth-child(2){white-space:nowrap;font-weight:700;color:var(--red-text)}
 ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.5;max-width:76ch}
 @media (max-width:640px){.intro h1{font-size:40px}table{font-size:14px}td:first-child{white-space:normal}}
 </style>
@@ -63,6 +64,33 @@ ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;f
     <div><span>write</span><b>A model writes</b><p>Ollama Cloud writes scripts only from posts that passed, in the
       show's own words, every claim attributed to where it was posted. Gemini voices them.</p></div>
   </div>
+</section>
+
+<section aria-labelledby="jev">
+  <h2 id="jev">What a Jev decision looks like</h2>
+  <p>Jev is TypeSafe AI's decision service. You don't chat with it. You hand it a piece of text and a typed question (yes or no,
+    or "pick one of these"), and it answers with a probability. The station never asks it to write anything.</p>
+  <p>Here is one real post, from the 8:00 am newscast on November 28, 2026: a Hacker News post titled
+    "Audible removes download option for purchased audiobooks". Jev was asked five questions about it.</p>
+  <table class="ask">
+    <thead><tr><th>The question</th><th>Jev's answer</th><th>What the code did with it</th></tr></thead>
+    <tbody>
+      <tr><td>Will this still matter in a week?</td><td>65%</td><td>Over the {{ floor }}% bar, so it could air. It was the highest score of the five stories that aired, and it led the newscast.</td></tr>
+      <tr><td>Is it new information, or a reaction?</td><td>New, 88%</td><td>Reactions never fill a story slot. This one stayed in.</td></tr>
+      <tr><td>Which part of the show fits it?</td><td>Story, 86%</td><td>It went into the story rundown.</td></tr>
+      <tr><td>Is the main claim backed by a linked primary source?</td><td>30%</td><td>Under 50%, so the writer was told to hedge. On air the host said "no primary source is attached."</td></tr>
+      <tr><td>Could airing it harm a private person?</td><td>14%</td><td>Under the {{ harm }}% limit, so it stayed. At {{ harm }}% or more it is dropped and never shown.</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:16px">That hour Jev answered the same five questions for 112 posts. The last question alone dropped 35 of them, and five
+    stories aired. Every answer, with its probability, is in the <a href="/control-room/index.html">control room's</a> log for the latest hour.</p>
+  <h3 style="margin:22px 0 8px;font-size:24px">Where else Jev decides</h3>
+  <ul class="plain">
+    <li><b>Duplicates.</b> "Is this the same story as that earlier post?" Pinecone finds the likely pairs; Jev makes the call.</li>
+    <li><b>The Table.</b> "Is this thread a real two-sided dispute? Is it low-stakes?" picks the topic. Then, for each claim in the debate, "how likely is this to be true?" The answer is read out on air, and code adds up the points.</li>
+    <li><b>Corrections.</b> A week later: "was this story still being discussed?" That is how the station grades itself.</li>
+    <li><b>The music stations.</b> "Does this new record fit the station? Has this song earned more airplay? Are listeners tired of it?" Code acts at 60% or more. Jev also checks that each host break says no more than its facts.</li>
+  </ul>
 </section>
 
 <section aria-labelledby="agents">
