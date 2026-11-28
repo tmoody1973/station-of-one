@@ -42,6 +42,7 @@ pages["music/index.html"] = pg.render_hub(stations_json(prefs, n)["stations"], p
 from station.steps import shows as _sh  # Shows (decision 015), from the real Table folders (read only)
 pages["shows/index.html"] = _sh.render_shows(_sh.latest_episodes(n, pg.table_episodes(Path("data/table")), prefs), prefs)
 pages["shows/the-table/index.html"] = _sh.render_table_show(_sh.table_days(Path("data/table")), prefs)
+pages["about/index.html"] = pg.render_about(prefs)
 pages["old/index.html"] = '<!doctype html><title>an older page</title><main><p>an older page, built before the shell</p><audio src="/x.mp3"></audio></main>'
 pages["broken/index.html"] = '<!doctype html><title>no main here</title><p>deliberately has no main element</p>'
 

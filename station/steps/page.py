@@ -328,6 +328,13 @@ def render_hub(stations: list[dict], picks: dict | None, prefs: Prefs) -> str:
     return env().get_template("hub.html").render(stations=music, picks=picks, station=prefs.station)
 
 
+def render_about(prefs: Prefs) -> str:
+    """About (Tarik, Nov 28): the whole product and its agents, for the judges. Thresholds come from prefs, as on Settings."""
+    return env().get_template("about.html").render(
+        station=prefs.station, floor=round(prefs.thresholds.air_min_probability * 100),
+        harm=round(prefs.thresholds.private_harm_max_probability * 100))
+
+
 def render_settings(prefs: Prefs, beat_counts: dict[str, tuple[int, int]]) -> str:
     return env().get_template("settings.html").render(
         prefs=prefs, station=prefs.station, beat_counts=beat_counts,
@@ -462,6 +469,10 @@ def page(run: Path, prefs: Prefs, runs_root: Path = RUNS_ROOT, beat_counts: dict
                                                             requests=week_counts(table_root / "requests.json", datetime.now(UTC))))):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html)
+    about = site / "about" / "index.html"  # About, for the judges (Nov 28)
+    about.parent.mkdir(parents=True, exist_ok=True)
+    about.write_text(render_about(prefs))
+    show_pages.append(about)
     if prefs.requests and prefs.requests.open:  # the form exists only once the requests Worker is set up (decision 017)
         ask = site / sh.ASK_PATH
         ask.parent.mkdir(parents=True, exist_ok=True)

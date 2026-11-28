@@ -27,6 +27,7 @@ def pages() -> dict[str, str]:
         "control": pg.render_control_room({"steps": [], "started_at": "2026-11-27T15:00:00+00:00", "total_seconds": 1}, [], n, prefs),
         "shows": render_shows(latest_episodes(n, [], prefs), prefs),
         "the-table": render_table_show([], prefs),
+        "about": pg.render_about(prefs),
     }
     return out
 
@@ -128,7 +129,7 @@ def test_music_link_goes_to_the_hub():  # music hub plan, Task 1
 def test_menu_names_destinations_only():  # Tarik, Nov 28 5:56 am: "Archive" alone doesn't say what it archives
     for name, html in pages().items():
         assert '<nav><a href="/index.html">News</a><a href="/shows/index.html">Shows</a><a href="/music/index.html">Music</a><a href="/control-room/index.html">Control room</a>' \
-               '<a href="/settings/index.html">Settings</a></nav>' in html, name
+               '<a href="/settings/index.html">Settings</a><a href="/about/index.html">About</a></nav>' in html, name
 
 
 def test_no_page_restyles_the_site_player():  # Tarik, Nov 28 6:08 am: the Table page's own ".player" box turned the bar yellow
@@ -136,3 +137,13 @@ def test_no_page_restyles_the_site_player():  # Tarik, Nov 28 6:08 am: the Table
     for name, html in _with_content().items():
         own = shell.sub("", " ".join(re.findall(r"<style[^>]*>(.*?)</style>", html, re.S)))
         assert not re.search(r"\.player\b", own), name
+
+
+def test_about_page_explains_the_agents_and_every_judges_product():  # Tarik, Nov 28 10:27 am: an About page for the judges
+    html = pg.render_about(load_prefs())
+    for name in ("Fly.io Sprite", "Apify", "TypeSafe AI", "Jev", "Ollama", "Pinecone", "Box", "Gemini", "Tigris"):
+        assert name in html, name
+    assert "No API key" in html and "never chooses what airs" in html
+    for link in ("/control-room/index.html", "/shows/index.html", "/radio/rhythm-lab/meeting/index.html",
+                 "https://github.com/tmoody1973/station-of-one"):
+        assert f'href="{link}"' in html, link
