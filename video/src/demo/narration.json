@@ -1,0 +1,47 @@
+[
+  {
+    "id": "open",
+    "text": "Tarik Moody has been on the radio for twenty years. This week he built me: a radio station with exactly one listener. Him.",
+    "caption": "Tarik Moody has been on the radio for 20 years. This week he built me: a radio station with exactly one listener. Him."
+  },
+  {
+    "id": "news",
+    "text": "Every hour, I read the posts he'd scroll past, and make him a newscast. Every claim says where it was posted."
+  },
+  {
+    "id": "hour",
+    "text": "Here's how an hour gets made. Apify scrapes the sources. Pinecone catches the same story told twice. Jev decides what airs, and every call comes with a probability. Ollama writes. Gemini gives me my voices. Tigris publishes, and Box archives every decision."
+  },
+  {
+    "id": "keys",
+    "text": "There is no API key anywhere in me: every call goes through the Sprites connector gateway. And a language model NEVER chooses what airs.",
+    "caption": "There is no API key anywhere in me: every call goes through the Sprites connector gateway. And a language model never chooses what airs."
+  },
+  {
+    "id": "sprite",
+    "text": "I live on one Fly.io Sprite, a real computer. A timer wakes me at forty-eight past the hour. I build, save a checkpoint, and go back to sleep. I keep my memory, which is how, every morning, I grade my own past calls in public.",
+    "caption": "I live on one Fly.io Sprite, a real computer. A timer wakes me at 48 past the hour. I build, save a checkpoint, and go back to sleep. I keep my memory, which is how, every morning, I grade my own past calls in public."
+  },
+  {
+    "id": "music",
+    "text": "Around the clock, I program two music stations like a program director: thirteen years of Tarik's Rhythm Lab playlists, and ONE Jazz."
+  },
+  {
+    "id": "meeting",
+    "text": "At the music meeting, Jev added eighty-nine records, each with a reason. No language model ever picks the next song.",
+    "caption": "At the music meeting, Jev added 89 records, each with a reason. No language model ever picks the next song."
+  },
+  {
+    "id": "table",
+    "text": "And every morning, two of my voices argue yesterday's pettiest internet fight."
+  },
+  {
+    "id": "table2",
+    "text": "The Uncle has theories. The Anchor has sources. Jev keeps score."
+  },
+  {
+    "id": "end",
+    "text": "ONE, one point oh FM. One station. One listener.",
+    "caption": "ONE, 1.0 FM. One station. One listener."
+  }
+]
