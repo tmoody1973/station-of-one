@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logo-one.png" type="image/png">
+<title>{{ show.name }} · {{ station.name }}</title>
+<meta name="description" content="{{ show.name }} on ONE 1.0 FM: every episode.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+{% include "_bauhaus.css" %}
+main.wrap{padding-top:34px;padding-bottom:56px;display:flex;flex-direction:column;gap:34px;max-width:960px}
+.intro h1{margin:0;font-size:56px;font-weight:800;line-height:1}
+.intro p{margin:12px 0 0;font-size:18px;color:var(--ink-2);max-width:62ch}
+.intro .cadence{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:lowercase;color:var(--red)}
+.intro .crumb{font-weight:700;text-decoration:none}.intro .crumb:hover{text-decoration:underline}
+.record{display:inline-block;margin-top:14px;background:var(--ink);color:var(--paper);box-shadow:6px 6px 0 var(--red);padding:10px 16px;font-weight:700}
+.episodes{display:flex;flex-direction:column;gap:18px;margin:0;padding:0;list-style:none}
+.ep{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.ep.none{background:transparent;box-shadow:none;border-style:dashed;color:var(--ink-2)}
+.ep .when{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:lowercase;color:var(--red)}
+.ep .q{font-size:22px;font-weight:700;line-height:1.25;text-decoration:none}.ep .q:hover{text-decoration:underline}
+.ep .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--ink-2)}
+@media (max-width:640px){.intro h1{font-size:40px}}
+</style>
+</head>
+<body>
+{% set masthead_line = show.name %}{% include "_masthead.html" %}
+<main class="wrap">
+<section class="intro">
+  <a class="crumb" href="/shows/index.html">← Shows</a>
+  <h1>{{ show.name }}</h1>
+  <span class="cadence">{{ show.cadence }}</span>
+  <p>{{ show.about }}</p>
+  {% if record %}<span class="record">Season record: Anchor {{ record.anchor }}, Uncle {{ record.uncle }}, draws {{ record.draw }}</span>{% endif %}
+</section>
+
+<section aria-label="Episodes">
+  <h2 class="marker ci"><span class="num">1</span><span class="lbl">Episodes</span></h2>
+  {% if days %}
+  <ol class="episodes">
+  {% for d in days %}
+    {% if d.card %}
+    <li class="ep">
+      <span class="when">{{ d.label }}{% if d.episode.thin %} · a thinner day{% endif %}</span>
+      <a class="q" href="{{ d.card.page }}">{{ d.card.title }}</a>
+      <div class="row">
+        <button class="btn-dark" data-play='{{ d.card.play | tojson }}' aria-label="Play {{ d.card.title }}">▶ Play · {{ d.card.length }}</button>
+        <span>{{ {"anchor": "The Anchor took it", "uncle": "The Uncle took it", "draw": "A draw"}[d.episode.verdict.winner] }}, {{ "%.2f" | format(d.episode.verdict.anchor) }} to {{ "%.2f" | format(d.episode.verdict.uncle) }}</span>
+      </div>
+    </li>
+    {% else %}
+    <li class="ep none">
+      <span class="when">{{ d.label }}</span>
+      <span>No episode: {{ d.note }}.</span>
+    </li>
+    {% endif %}
+  {% endfor %}
+  </ol>
+  {% else %}<p>No episodes yet: the first arrives with the {{ show.cadence.split("·")[0] | trim | lower }}.</p>{% endif %}
+</section>
+
+<footer>
+  <span>{{ show.name }} on ONE is machine-edited from public comments; voices are synthetic; positions are attributed to posters, never to a named person.</span>
+  <span>{{ station.call_sign }} {{ station.frequency }} is a fictional station.</span>
+</footer>
+</main>
+{% set player_default = {} %}{% include "_player.html" %}
+</body>
+</html>

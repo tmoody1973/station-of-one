@@ -114,3 +114,16 @@ def test_front_table_box_says_when_there_is_no_episode_today():
     html = render_front(n, [n], PREFS, table={**EPISODE, "day": "2026-11-26"},
                         table_note="Jev found no thread that was both a real dispute and low-stakes")
     assert "No episode today: Jev found no thread that was both a real dispute and low-stakes." in html
+
+
+def test_episode_record_and_page_say_a_thin_day(tmp_path):  # the safety net is said out loud, never hidden
+    from station.table.build import episode_record, render_table
+    mp3 = tmp_path / "t.mp3"
+    mp3.write_bytes(b"x")
+    topic = {"comments": [], "story": {"title": "t", "source": "Hacker News", "url": "https://x"},
+             "scores": {"story_id": "hn:1", "dispute": 0.52, "low_stakes": 0.9, "thin": True}}
+    ep = episode_record("2026-11-28", topic, {"question": "Q?", "claims": []},
+                        {"rulings": [], "verdict": EPISODE["verdict"], "record": EPISODE["record"]}, [], mp3)
+    assert ep["thin"] is True
+    assert "A thinner day" in render_table({**EPISODE, "thin": True}, PREFS)
+    assert "A thinner day" not in render_table(EPISODE, PREFS)

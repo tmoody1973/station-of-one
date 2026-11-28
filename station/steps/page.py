@@ -143,13 +143,15 @@ def audio_path(n: dict) -> str:
 
 def render_front(current: dict, today: list[dict], prefs: Prefs, video_url: str | None = None,
                  table: dict | None = None, corrections: dict | None = None, extras: dict | None = None,
-                 picks: dict | None = None, table_note: str | None = None) -> str:
+                 picks: dict | None = None, table_note: str | None = None, past_days: list[dict] | None = None) -> str:
     if table:  # the episode's own date: the newest published one may be days old (Tarik, Nov 28)
         table = {**table, "day_label": datetime.strptime(table["day"], "%Y-%m-%d").strftime("%A, %B %-d")}
     if picks is not None and any("embed" not in p for p in picks.get("picks", [])):
         picks = {**picks, "picks": [{**p, "embed": embed_url(p)} for p in picks["picks"] if embed_url(p)]}
+    from station.steps.shows import latest_episodes  # here: shows.py builds on this module
     return env().get_template("front.html").render(**_context(current, today, prefs, "front", extras),
-                                                   video_url=video_url, table=table, corrections=corrections, picks=picks, table_note=table_note)
+                                                   latest=latest_episodes(current, [table] if table else [], prefs),
+                                                   video_url=video_url, table=table, corrections=corrections, picks=picks, table_note=table_note, past_days=past_days or [])
 
 
 def render_hour(newscast: dict, prefs: Prefs, today: list[dict] | None = None, extras: dict | None = None) -> str:
@@ -339,6 +341,12 @@ def table_episodes(table_root: Path) -> list[dict]:
             if (f.parent / "published").exists()]  # never link an episode that failed to upload
 
 
+def past_days(runs_root: Path, current_id: str) -> list[dict]:
+    """Days before this newscast's day that have aired newscasts, newest first, for the News page's buttons."""
+    days = sorted({n["id"][:10] for n in all_newscasts(Path(runs_root), current=current_id) if n["id"][:10] < current_id[:10]}, reverse=True)
+    return [{"id": d, "label": datetime.strptime(d, "%Y-%m-%d").strftime("%a, %b %-d")} for d in days]
+
+
 def table_note(day: str, table_root: Path | None = None) -> str | None:
     """Why there is no Table episode today, when the day's attempt ended without one (else None)."""
     root = Path(table_root or os.environ.get("STATION_TABLE", "data/table"))
@@ -413,6 +421,7 @@ def page(run: Path, prefs: Prefs, runs_root: Path = RUNS_ROOT, beat_counts: dict
     extras = json.loads(extras_file.read_text()) if extras_file.exists() else None
     front.write_text(render_front(current, today, prefs, video_url=f"/video/{day}.mp4" if has_video else None,
                                   table=episodes[0] if episodes else None, table_note=table_note(day),
+                                  past_days=past_days(runs_root, current["id"]),
                                   corrections=json.loads(graded[0].read_text()) if graded else None, extras=extras,
                                   picks=picks))
     story_pages = []
@@ -444,13 +453,20 @@ def page(run: Path, prefs: Prefs, runs_root: Path = RUNS_ROOT, beat_counts: dict
     archive_page = site / ARCHIVE_PATH  # past newscasts (archive plan)
     archive_page.parent.mkdir(parents=True, exist_ok=True)
     archive_page.write_text(render_archive(all_newscasts(runs_root, current=current["id"]), prefs))
+    from station.steps import shows as sh
+    table_root = Path(os.environ.get("STATION_TABLE", "data/table"))
+    show_pages = [site / sh.SHOWS_PATH, site / sh.TABLE_SHOW_PATH]  # Shows (decision 015)
+    for path, html in zip(show_pages, (sh.render_shows(sh.latest_episodes(current, episodes, prefs), prefs),
+                                       sh.render_table_show(sh.table_days(table_root), prefs))):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(html)
     feed = site / "feed.xml"
     mp3 = run / "newscast.mp3"
     feed.write_text(render_feed(current, prefs, mp3.stat().st_size if mp3.exists() else 0, episodes))
     for asset in ("cover-one.png", "logo-one.png"):  # a changed asset gets a new name: images are cached long
         if (TEMPLATES.parent / "assets" / asset).exists():
             (site / asset).write_bytes((TEMPLATES.parent / "assets" / asset).read_bytes())
-    written = [front, hour, player, live_js, shell_css, strip, hub, archive_page, feed, *story_pages]
+    written = [front, hour, player, live_js, shell_css, strip, hub, archive_page, *show_pages, feed, *story_pages]
     mk = musickit_config(musickit_token)
     if mk:  # public by design: MusicKit on the Web needs it in the browser; Apple honours it only from our origin
         mk_path = site / "data" / "musickit.json"

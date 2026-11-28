@@ -50,6 +50,10 @@ details.sources ul{margin:8px 0 0;padding-left:18px;line-height:1.6;font-weight:
 .table-card{background:var(--yellow);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:20px 22px;display:flex;flex-direction:column;gap:8px}
 .table-card .q{font-size:28px;font-weight:800;line-height:1.15;text-decoration:none}
 .table-card .q:hover{text-decoration:underline}
+.eps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.ep-card{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.eps .q{font-size:24px;font-weight:800;line-height:1.15;text-decoration:none}.eps .q:hover{text-decoration:underline}
+.eps .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:6px}
 /* today's newscasts */
 .hours{display:flex;flex-direction:column}
 .hour{display:flex;align-items:center;gap:14px;border-top:2px solid var(--ink);padding:12px 0}
@@ -74,7 +78,7 @@ details.sources ul{margin:8px 0 0;padding-left:18px;line-height:1.6;font-weight:
 
 
 <main class="wrap">
-{% if mode == "hour" %}<p style="margin:0;color:var(--muted)">{{ n.hour_label }} newscast · {{ date_label }} · <a href="/index.html">Latest newscast</a></p>{% endif %}
+{% if mode == "hour" %}<p style="margin:0;color:var(--muted)">{{ n.hour_label }} newscast · {{ date_label }} · <a href="/index.html">Latest newscast</a> · <a href="/archive/index.html#{{ n.id[:10] }}">← Past newscasts</a></p>{% endif %}
 <div class="grid">
   {% if lead %}
   <article class="lead">
@@ -155,14 +159,24 @@ details.sources ul{margin:8px 0 0;padding-left:18px;line-height:1.6;font-weight:
   </section>
   {% endif %}
 
-  {% if table %}
-  <section class="block">
-    <h2 class="marker tri"><span class="num">3</span><span class="lbl">The Table</span></h2>
-    <div class="table-card">
-      <span class="tag">The Table · {{ table.day_label }}</span>
-      <a class="q" href="/table/{{ table.day }}/index.html">{{ table.question }}</a>
-      {% if table_note %}<span style="font-weight:700">No episode today: {{ table_note }}.</span>{% endif %}
-      <span style="color:var(--ink-2)">The Anchor vs. the Uncle, refereed by Jev. {{ {"anchor": "The Anchor took it", "uncle": "The Uncle took it", "draw": "A draw"}[table.verdict.winner] }}, {{ "%.2f" | format(table.verdict.anchor) }} to {{ "%.2f" | format(table.verdict.uncle) }}. Season: Anchor {{ table.record.anchor }}, Uncle {{ table.record.uncle }}.</span>
+  {% if latest %}
+  <section class="block" id="shows">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <h2 class="marker tri"><span class="num">3</span><span class="lbl">Latest episodes</span></h2>
+      <a href="/shows/index.html" style="font-weight:700">All shows →</a>
+    </div>
+    <div class="eps">
+    {% for c in latest %}
+      <article class="{{ 'table-card' if c.show == 'The Table' else 'ep-card' }}">
+        <span class="tag">{{ c.show }} · {{ c.when }}</span>
+        <a class="q" href="{{ c.page }}">{{ c.title }}</a>
+        {% if c.show == "The Table" and table_note %}<span style="font-weight:700">No episode today: {{ table_note }}.</span>{% endif %}
+        <div class="row">
+          <button class="btn-dark" data-play='{{ c.play | tojson }}' aria-label="Play {{ c.title }}">▶ Play{% if c.length %} · {{ c.length }}{% endif %}</button>
+          <a href="{{ c.show_page }}" style="font-weight:700">All episodes</a>
+        </div>
+      </article>
+    {% endfor %}
     </div>
   </section>
   {% endif %}
@@ -178,12 +192,21 @@ details.sources ul{margin:8px 0 0;padding-left:18px;line-height:1.6;font-weight:
     </div>
     {% endfor %}
     </div>
-    <p style="margin:14px 0 0;font-weight:700"><a href="/archive/index.html">Past newscasts</a></p>
   </section>
+
+  {% if past_days %}
+  <section class="block" id="past">
+    <h2 class="marker ci"><span class="num">5</span><span class="lbl">Past newscasts</span></h2>
+    <p style="margin:0;color:var(--ink-2)">Every hour the station has aired, playable in place. Pick a day:</p>
+    <div class="days" style="display:flex;flex-wrap:wrap;gap:10px">
+    {% for d in past_days %}<a class="btn-line" href="/archive/index.html#{{ d.id }}">{{ d.label }}</a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
   {% if picks and picks.picks %}
   <section class="block" id="music">
-    <h2 class="marker ci"><span class="num">5</span><span class="lbl">Music picks</span></h2>
+    <h2 class="marker ci"><span class="num">6</span><span class="lbl">Music picks</span></h2>
     <p style="margin:0;color:var(--ink-2)">New releases from the labels and channels the station follows, ranked by Jev. Players are the artists' official Bandcamp and YouTube embeds and load only when you tap Play.</p>
     <div class="cards">
     {% include "_picks.html" %}
