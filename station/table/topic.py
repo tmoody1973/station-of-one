@@ -1,5 +1,6 @@
 """Table step 2: Jev scores yesterday's threads (real dispute? low-stakes? hot topic?); code picks the
-question: highest dispute × low_stakes among threads passing both, never a hot topic (spec §11, T1–T3)."""
+question: highest dispute × low_stakes among threads passing both, never a hot topic (spec §11, T1–T3).
+On a day no thread clears the usual bar, the best safe thread over half airs, marked thin (Tarik, Nov 28)."""
 from __future__ import annotations
 
 from station.steps.judge import MODEL
@@ -46,8 +47,14 @@ def score_threads(gw, threads: list[Thread], limit: int = 25) -> tuple[list[dict
     return scored, model
 
 
+THIN_MIN = 0.5  # the safety net's floor for both debate scores; harm and hot-topic checks never relax
+
+
 def pick_topic(scored: list[dict], dispute_min: float = 0.6, low_stakes_min: float = 0.6,
-               harm_max: float = 0.2) -> dict | None:
-    ok = [s for s in scored if s["dispute"] >= dispute_min and s["low_stakes"] >= low_stakes_min
-          and s["hot_topic"] < HOT_TOPIC_MAX and s.get("private_harm", 0.0) < harm_max]
-    return max(ok, key=lambda s: s["dispute"] * s["low_stakes"], default=None)
+               harm_max: float = 0.2, thin_min: float = THIN_MIN) -> dict | None:
+    safe = [s for s in scored if s["hot_topic"] < HOT_TOPIC_MAX and s.get("private_harm", 0.0) < harm_max]
+    for d_min, lo_min, thin in ((dispute_min, low_stakes_min, False), (thin_min, thin_min, True)):
+        ok = [s for s in safe if s["dispute"] >= d_min and s["low_stakes"] >= lo_min]
+        if ok:
+            return {**max(ok, key=lambda s: s["dispute"] * s["low_stakes"]), "thin": thin}
+    return None

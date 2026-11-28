@@ -89,3 +89,20 @@ def test_cli_quiet_day_writes_none(tmp_path, monkeypatch):
     run = tmp_path / "table" / "2026-11-26"
     assert main(["table-topic", "--run", str(run)]) == 0
     assert json.loads((run / "topic.json").read_text()) == {"none": True, "reason": "no thread with 6 or more comments"}
+
+
+def _s(sid, d, lo, hot=0.0, harm=0.0):
+    return {"story_id": sid, "dispute": d, "low_stakes": lo, "hot_topic": hot, "private_harm": harm}
+
+
+def test_a_usual_pick_is_not_thin():
+    assert pick_topic([_s("a", 0.7, 0.8), _s("b", 0.55, 0.9)]) == {**_s("a", 0.7, 0.8), "thin": False}
+
+
+def test_thin_day_airs_the_best_safe_thread_over_half():  # Tarik, Nov 28 6:27 am: the safety net
+    picked = pick_topic([_s("a", 0.55, 0.58), _s("b", 0.52, 0.9), _s("c", 0.45, 0.99)])
+    assert picked["story_id"] == "b" and picked["thin"] is True  # 0.52 x 0.9 beats 0.55 x 0.58; c is under 0.5
+
+
+def test_thin_day_never_relaxes_harm_or_hot_topics():
+    assert pick_topic([_s("hot", 0.9, 0.9, hot=0.6), _s("harm", 0.9, 0.9, harm=0.3), _s("low", 0.45, 0.9)]) is None
