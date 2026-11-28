@@ -8,6 +8,7 @@ from station.radio.model import load_station
 from station.radio.page import render_sampler
 from station.radio.program import Block
 from station.steps import page as pg
+from station.steps.shows import latest_episodes, render_shows, render_table_show
 from station.table.build import render_table
 from tests.test_story_page import _newscast
 
@@ -24,6 +25,8 @@ def pages() -> dict[str, str]:
         "sampler": render_sampler(load_station("uk-jazz"), Block("uk-jazz", "b", "2026-11-27T18:00:00+00:00", []), {}, prefs),
         "settings": pg.render_settings(prefs, {}),
         "control": pg.render_control_room({"steps": [], "started_at": "2026-11-27T15:00:00+00:00", "total_seconds": 1}, [], n, prefs),
+        "shows": render_shows(latest_episodes(n, [], prefs), prefs),
+        "the-table": render_table_show([], prefs),
     }
     return out
 
@@ -124,7 +127,7 @@ def test_music_link_goes_to_the_hub():  # music hub plan, Task 1
 
 def test_menu_names_destinations_only():  # Tarik, Nov 28 5:56 am: "Archive" alone doesn't say what it archives
     for name, html in pages().items():
-        assert '<nav><a href="/index.html">News</a><a href="/music/index.html">Music</a><a href="/control-room/index.html">Control room</a>' \
+        assert '<nav><a href="/index.html">News</a><a href="/shows/index.html">Shows</a><a href="/music/index.html">Music</a><a href="/control-room/index.html">Control room</a>' \
                '<a href="/settings/index.html">Settings</a></nav>' in html, name
 
 

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logo-one.png" type="image/png">
+<title>Shows · {{ station.name }}</title>
+<meta name="description" content="Every show on ONE 1.0 FM, with its latest episode.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+{% include "_bauhaus.css" %}
+main.wrap{padding-top:34px;padding-bottom:56px;display:flex;flex-direction:column;gap:40px;max-width:1080px}
+.intro h1{margin:0;font-size:56px;font-weight:800;line-height:1}
+.intro p{margin:12px 0 0;font-size:18px;color:var(--ink-2);max-width:62ch}
+.shows{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:26px}
+.show{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:20px;display:flex;flex-direction:column;gap:12px}
+.show:nth-child(2n){box-shadow:6px 6px 0 var(--red)}
+.show h2{margin:0;font-size:30px}.show h2 a{text-decoration:none}.show h2 a:hover{text-decoration:underline}
+.show .cadence{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:lowercase;color:var(--red)}
+.show .about{margin:0;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.show .latest{border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.show .latest .k{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:lowercase}
+.show .latest .t{font-size:20px;font-weight:700;line-height:1.25;text-decoration:none}.show .latest .t:hover{text-decoration:underline}
+.show .latest .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--ink-2)}
+@media (max-width:640px){.intro h1{font-size:40px}}
+</style>
+</head>
+<body>
+{% set masthead_line = "Shows" %}{% include "_masthead.html" %}
+<main class="wrap">
+<section class="intro">
+  <span class="tag kicker">Shows</span>
+  <h1>Shows on ONE</h1>
+  <p>Every show this station makes. All of them are machine-edited from public posts, every claim names where it was posted, and the voices are synthetic.</p>
+</section>
+
+<section aria-label="Shows">
+  <div class="shows">
+  {% for s in shows %}
+    <article class="show" id="{{ s.id }}">
+      <span class="cadence">{{ s.cadence }}</span>
+      <h2><a href="{{ s.page }}">{{ s.name }}</a></h2>
+      <p class="about">{{ s.about }}</p>
+      {% if s.latest %}
+      <div class="latest">
+        <span class="k">Latest episode</span>
+        <a class="t" href="{{ s.latest.page }}">{{ s.latest.title }}</a>
+        <div class="row">
+          <button class="btn-dark" data-play='{{ s.latest.play | tojson }}' aria-label="Play {{ s.latest.title }}">▶ Play{% if s.latest.length %} · {{ s.latest.length }}{% endif %}</button>
+          <span>{{ s.latest.when }}</span>
+        </div>
+      </div>
+      {% endif %}
+      <a href="{{ s.page }}" style="font-weight:700">All episodes →</a>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+
+<footer>
+  <span>Machine-edited from public posts. Voices are synthetic. Positions are attributed to posters, never to a named person.</span>
+  <span>{{ station.call_sign }} {{ station.frequency }} is a fictional station.</span>
+</footer>
+</main>
+{% set player_default = {} %}{% include "_player.html" %}
+</body>
+</html>
