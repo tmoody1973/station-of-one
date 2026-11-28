@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logo-one.png" type="image/png">
+<title>About · {{ station.name }}</title>
+<meta name="description" content="How ONE 1.0 FM works: a radio station with one listener, run by agents on a Fly.io Sprite.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+{% include "_bauhaus.css" %}
+main.wrap{padding-top:34px;padding-bottom:56px;display:flex;flex-direction:column;gap:48px;max-width:1080px}
+.intro h1{margin:0;font-size:56px;font-weight:800;line-height:1}
+.intro p{margin:14px 0 0;font-size:19px;line-height:1.5;color:var(--ink-2);max-width:66ch}
+.jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.jump a{border:2px solid var(--ink);padding:8px 12px;font-weight:700;text-decoration:none;background:var(--card)}
+.jump a:hover{background:var(--ink);color:var(--paper)}
+section h2{margin:0 0 6px;font-size:34px}
+section > p{margin:0 0 16px;font-size:17px;line-height:1.55;color:var(--ink-2);max-width:70ch}
+.rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.rule div,.agent{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:18px}
+.rule div:nth-child(2){box-shadow:6px 6px 0 var(--red)}
+.rule b,.agent b{display:block;font-size:22px;margin-bottom:6px}
+.rule span,.agent .tool{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:lowercase;color:var(--red-text)}
+.rule p,.agent p{margin:8px 0 0;font-size:16px;line-height:1.5}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.agent .never{color:var(--ink-2)}
+ol.hour{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.5;max-width:76ch}
+table{border-collapse:collapse;width:100%;font-size:16px;background:var(--card);border:2px solid var(--ink)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--ink)}
+th{font-size:12px;letter-spacing:.12em;text-transform:lowercase}
+td:first-child{font-weight:700;white-space:nowrap}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.5;max-width:76ch}
+@media (max-width:640px){.intro h1{font-size:40px}table{font-size:14px}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+{% set masthead_line = "About" %}{% include "_masthead.html" %}
+<main class="wrap">
+<section class="intro">
+  <span class="tag kicker">About</span>
+  <h1>A radio station with one listener, run by agents</h1>
+  <p>ONE 1.0 FM is a station made for exactly one person. Every hour from 7 am to 7 pm Central, agents on a Fly.io Sprite
+    read about 1,300 public posts a day, decide what matters, and make a newscast with synthetic voices. Every morning they
+    stage a debate show and grade their own past calls in public. Around the clock they program two music stations the way
+    a radio program director would. Built by Tarik Moody, 20 years in radio, for Fly.io Hacksgiving (Nov 23–29, 2026).</p>
+  <div class="jump" aria-label="See it working">
+    <a href="/index.html">The newscast</a><a href="/control-room/index.html">The control room</a><a href="/shows/index.html">Shows</a>
+    <a href="/music/index.html">Music stations</a><a href="/radio/rhythm-lab/meeting/index.html">The music meeting</a>
+    <a href="https://github.com/tmoody1973/station-of-one">The code</a>
+  </div>
+</section>
+
+<section aria-labelledby="rule">
+  <h2 id="rule">The rule behind every agent</h2>
+  <p>A language model writes the words, but it never chooses what airs. Every decision is a typed question to one judge,
+    answered with a probability, and plain code applies the rule. That split is what makes each call checkable.</p>
+  <div class="rule">
+    <div><span>decide</span><b>Jev decides</b><p>TypeSafe AI's Jev answers typed questions ("could this harm a private
+      person?") with a probability. Every answer is logged and shown in the control room.</p></div>
+    <div><span>apply</span><b>Code applies the rule</b><p>Drop anything {{ harm }}% or more likely to harm a private person.
+      Air the best story per beat, then the top scores at {{ floor }}% or more, up to five. Fixed numbers, written down.</p></div>
+    <div><span>write</span><b>A model writes</b><p>Ollama Cloud writes scripts only from posts that passed, in the
+      show's own words, every claim attributed to where it was posted. Gemini voices them.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="agents">
+  <h2 id="agents">The agents and their jobs</h2>
+  <p>There is no agent framework. Each agent is one step with one job, a tool behind it, and a line it may not cross.</p>
+  <div class="agents">
+    <article class="agent"><span class="tool">TypeSafe AI · Jev</span><b>The editor</b>
+      <p>Five questions per post: will it matter in a week, is it new or a reaction, which part of the show, is it a
+        primary source, could it harm a private person.</p><p class="never">Never writes a word of the show.</p></article>
+    <article class="agent"><span class="tool">Ollama Cloud · Gemini</span><b>The newsroom</b>
+      <p>Writes each hour's newscast and story pages from the posts that passed; a host and a reporter voice it.</p>
+      <p class="never">Never states a scraped claim as fact or names a private person.</p></article>
+    <article class="agent"><span class="tool">Ollama Cloud · Gemini</span><b>The Table's two debaters</b>
+      <p>The Anchor (careful, cites commenters) and the Uncle (full of theories) argue yesterday's pettiest low-stakes
+        internet dispute.</p><p class="never">Argue only what the thread said. Never voice a real person or say who won.</p></article>
+    <article class="agent"><span class="tool">TypeSafe AI · Jev</span><b>The referee</b>
+      <p>Rules on every round's claim: how likely it is to be true, read out on air. Code adds the points, declares the
+        winner and keeps the season record.</p><p class="never">The debaters can't change the outcome.</p></article>
+    <article class="agent"><span class="tool">TypeSafe AI · Jev + code</span><b>The program director</b>
+      <p>At the music meeting Jev rates each new find, whether songs earned more airplay, whether listeners are tired of
+        them. Code acts at 60% or more; rotation and hour clocks set the order.</p>
+      <p class="never">A language model never picks the next song.</p></article>
+    <article class="agent"><span class="tool">Ollama · Perplexity · Gemini · Jev</span><b>The music hosts</b>
+      <p>Between songs, back-announce what played, give one fact with its source link, tease what's next.</p>
+      <p class="never">Jev checks each break against its facts; one that says more is replaced.</p></article>
+    <article class="agent"><span class="tool">Apple Music · Jev</span><b>The scouts</b>
+      <p>Find new releases from the artists each station plays and from five music feeds; Jev rates the fit before the
+        meeting considers them.</p><p class="never">A record Jev calls not jazz never joins ONE Jazz.</p></article>
+    <article class="agent"><span class="tool">Anthropic · headless Claude</span><b>The station manager</b>
+      <p>When a build step fails, picks retry or skip from a fixed menu and writes one sentence for the control room.</p>
+      <p class="never">Has no tools: it can answer, never act. Code applies its choice.</p></article>
+    <article class="agent"><span class="tool">TypeSafe AI · Pinecone</span><b>Corrections</b>
+      <p>Every morning, last week's aired calls are checked for follow-ups and graded in public on the front page.</p>
+      <p class="never">The station keeps score on itself.</p></article>
+  </div>
+</section>
+
+<section aria-labelledby="hour">
+  <h2 id="hour">One hour, in order</h2>
+  <ol class="hour">
+    <li><b>:48.</b> A timer (a Cloudflare cron) wakes the Sprite and starts the build. A lock stops two builds overlapping.</li>
+    <li><b>Scrape.</b> Apify reads Hacker News, Reddit, RSS feeds, Bluesky and Google News for six news beats.</li>
+    <li><b>Find duplicates.</b> Pinecone spots the same story told twice, across hours; Jev makes the merge.</li>
+    <li><b>Judge and rundown.</b> Jev answers its five questions per post; code applies the thresholds.</li>
+    <li><b>Write and voice.</b> Ollama writes, Gemini voices, ffmpeg joins the chapters into one MP3.</li>
+    <li><b>Publish and archive.</b> Pages and audio go to the Tigris bucket; the hour's scripts, audio and every Jev answer go to Box.</li>
+    <li><b>Finish.</b> The control room is refreshed, the Sprite saves a checkpoint, and it goes back to sleep. The music stations are scheduled two hours ahead.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="sprite">
+  <h2 id="sprite">Why it runs on a Fly.io Sprite</h2>
+  <p>The station needs a real computer that remembers. One Sprite holds the database of every post, decision and
+    prediction (which is how Corrections can grade last week), the private music library (563 Rhythm Lab Radio shows,
+    10,701 tracks), ffmpeg and a headless browser for the video. It sleeps between builds and saves a checkpoint after
+    each newscast. Everything public lives in a bucket, so the pages and audio load while the Sprite sleeps.</p>
+</section>
+
+<section aria-labelledby="connectors">
+  <h2 id="connectors">Connectors</h2>
+  <p>No API key is in the Sprite, the code or the repo. Every outside call goes through the Sprites connector gateway,
+    which attaches the key on the way out.</p>
+  <table>
+    <thead><tr><th>Connector</th><th>Its job</th><th>Where to see it</th></tr></thead>
+    <tbody>
+      <tr><td>Apify</td><td>Scrapes every news source each hour, and the music feeds</td><td><a href="/control-room/index.html">Control room</a>, "Scrape sources"</td></tr>
+      <tr><td>TypeSafe AI (Jev)</td><td>Every decision: what airs, duplicates, The Table's topic and rulings, the music meeting, Corrections</td><td><a href="/control-room/index.html">Decision log</a>, <a href="/radio/rhythm-lab/meeting/index.html">music meeting</a></td></tr>
+      <tr><td>Ollama Cloud</td><td>Writes the newscasts, The Table's claims and the music hosts' breaks</td><td>Any newscast, <a href="/shows/the-table/index.html">The Table</a></td></tr>
+      <tr><td>Pinecone</td><td>Same-story detection across hours; the memory Corrections searches</td><td>Control room, "Find duplicates"</td></tr>
+      <tr><td>Box</td><td>Archive of every newscast and Table episode with its full decision log</td><td>The station's Box archive folder</td></tr>
+      <tr><td>Google Gemini</td><td>Every synthetic voice; illustrations for stories with no photo</td><td>The audio</td></tr>
+      <tr><td>Tigris</td><td>Public hosting of pages, audio and feed</td><td>This page</td></tr>
+      <tr><td>Deepgram</td><td>Word timings for the daily video's captions</td><td>The vertical video</td></tr>
+      <tr><td>Anthropic</td><td>The station manager (headless Claude)</td><td>Control room notes</td></tr>
+      <tr><td>Perplexity</td><td>Cited facts for the music hosts; every fact keeps the link it cites</td><td>Host breaks on each station's playlist</td></tr>
+      <tr><td>Apple Music</td><td>Finds each record in Apple's catalog for the music stations</td><td><a href="/music/index.html">Music</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="rules">
+  <h2 id="rules">Rules enforced in code</h2>
+  <ul class="plain">
+    <li>Every claim is attributed to where it was posted. Scraped claims are never stated as fact.</li>
+    <li>Posts likely to harm a private person are dropped and never shown.</li>
+    <li>The Table takes low-stakes topics only: elections, contested policy, religion and health are excluded.</li>
+    <li>No licensed music in our audio. Songs play through each listener's own Apple Music; our audio never plays over a song.</li>
+    <li>The voices are synthetic and the show is machine-edited, and every page says so.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>Machine-edited from public posts. Voices are synthetic. Positions are attributed to posters, never to a named person.</span>
+  <span>{{ station.call_sign }} {{ station.frequency }} is a fictional station.</span>
+</footer>
+</main>
+{% set player_default = {} %}{% include "_player.html" %}
+</body>
+</html>

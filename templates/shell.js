@@ -523,7 +523,7 @@
   // stations, playlists and picks). Set from the address, since the header stays put while pages swap.
   const section = (path) => (/\/(music|radio|playlists|m)\//.test(path) ? "music" : /\/(shows|table)\//.test(path) ? "shows"
     : /\/control-room\//.test(path) ? "control"
-    : /\/settings\//.test(path) ? "settings" : "news");
+    : /\/settings\//.test(path) ? "settings" : /\/about\//.test(path) ? "about" : "news");
   function markNav() {
     const here = section(location.pathname);
     document.querySelectorAll("header.site nav a").forEach((a) => {
