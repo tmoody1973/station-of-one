@@ -17,21 +17,23 @@ Station of One is a radio station with exactly one listener, run by an agent on 
 
 ## Demo, about 2:30 (spec §14)
 
-No length limit in the rules (Tarik, Nov 28); 2:30 is our target. Four beats and a sting. Each beat shows the agent deciding, not just the output.
+No length limit in the rules (Tarik, Nov 28); 2:30 is our target. The judges come from TypeSafe AI, Box, Fly.io, Pinecone, Ollama and Apify (spec: each must do "visible, necessary work"), so every one is named while its work is on screen. This is a script to record from the live pages; nothing in the repo renders it.
 
-| Time | Picture | Words (Tarik, on camera or voice-over) |
-| --- | --- | --- |
-| 0:00–0:10 | A real speaker on a desk, a clock near the hour | "I've been on the radio for 20 years. This week I built a station with exactly one listener: me." |
-| 0:10–0:35 | **The news.** The clock hits the hour; the open plays ("It's ten o'clock. Here's the last hour on your internet."); front page on a phone: tap a story, tap its source, the post it came from | "Every hour an agent on a Fly.io Sprite reads the posts I'd scroll past and makes me a newscast. Every claim says where it was posted. Nothing scraped is read as fact." |
-| 0:35–1:00 | **The control room:** the build's steps and tools, Jev's decisions scrolling, each with a probability; then the Corrections box with its real numbers | "A language model writes the words, but it never decides what airs. Jev decides, code applies the rules, every call is logged, and every morning the station grades its own past calls in public." |
-| 1:00–1:40 | **The music stations.** Rhythm Lab's page: "On now" and the next hour; a song ends and a synthetic host break plays between songs, citing where its fact came from; then the music meeting page: adds with Jev's probability and reason; then the hour-clock drawing; a quick cut to ONE Jazz | "Around the clock it programs two music stations like a program director: my own show, 13 years of Rhythm Lab playlists, and ONE Jazz. At its first music meeting Jev added 89 records, each with a reason. Rotation and hour clocks decide the order. A language model never picks the next song." |
-| 1:40–2:20 | **The Table.** The Shows page, then The Table's show page, then an episode: the question, an Uncle theory, the Anchor citing commenters, "Jev's ruling. That claim: …% likely true.", the verdict | "And every morning, two synthetic voices argue yesterday's pettiest internet fight. The Uncle has theories. The Anchor has sources. Jev referees every claim." |
-| 2:20–2:30 | End card: page address, "Runs on a Fly.io Sprite", @flydotio | (station ID) "ONE, 1.0 FM. One station, one listener." |
+| Time | Picture | Words (Tarik, on camera or voice-over) | Shows |
+| --- | --- | --- | --- |
+| 0:00–0:10 | A real speaker on a desk, a clock near the hour | "I've been on the radio for 20 years. This week I built a station with exactly one listener: me." | |
+| 0:10–0:30 | **The news.** The clock hits the hour; the open plays ("It's ten o'clock. Here's the last hour on your internet."); front page on a phone: tap a story, tap its source | "Every hour an agent reads the posts I'd scroll past and makes me a newscast. Every claim says where it was posted." | Gemini voices |
+| 0:30–1:00 | **The control room:** the hour's build, step by step, each step naming its tool; Jev's decisions scrolling with probabilities; a quick cut to the "Station of One archive" folder in Box | "Here's that hour's build. Apify scrapes the sources. Pinecone catches the same story twice. Jev decides what airs, and every call has a probability. Ollama writes, Gemini voices, Tigris publishes, Box archives the whole decision log. And there's no API key anywhere: every call goes through the Sprites connector gateway." | Apify, Pinecone, Jev, Ollama, Gemini, Tigris, Box, the gateway |
+| 1:00–1:15 | **The Sprite.** A terminal: `sprite checkpoint list -s brave-indigo-lion`, a checkpoint per build ("build 2026-11-28T10"); then the Corrections box with its real numbers | "It all runs on one Fly.io Sprite, a real computer that sleeps between builds and keeps its memory: a database of every call, saved after every build. That memory is how, every morning, it grades its own past calls in public." | Fly.io Sprite, Pinecone (Corrections) |
+| 1:15–1:50 | **The music stations.** Rhythm Lab's page: "On now"; a host break plays between songs, citing where its fact came from; the music meeting page: adds with Jev's probability and reason; the hour-clock drawing; a quick cut to ONE Jazz | "Around the clock it programs two music stations like a program director: 13 years of my Rhythm Lab playlists, and ONE Jazz. At its first music meeting Jev added 89 records, each with a reason. A language model never picks the next song." | Jev, Ollama (breaks), Gemini, Apple Music |
+| 1:50–2:20 | **The Table.** The Shows page, then an episode: an Uncle theory, the Anchor citing commenters, "Jev's ruling. That claim: …% likely true.", the verdict | "And every morning, two synthetic voices argue yesterday's pettiest internet fight. The Uncle has theories. The Anchor has sources. Jev referees every claim." | Jev, Ollama, Gemini |
+| 2:20–2:30 | End card: page address, "Runs on a Fly.io Sprite", @flydotio | (station ID) "ONE, 1.0 FM. One station, one listener." | Fly.io |
 
 Keep the clips real: record from the live pages, not mockups.
 - The 89 is from the first meeting (Nov 27, 3:48 pm build); if a later meeting is shown, say its own number.
 - The Table clip: use the first ~5-minute episode (Nov 28's, published at the 7 am build Sunday) if it is out in time; otherwise Nov 27's (2:44). Read the ruling's real number off the clip.
 - Only show a station playing the top-of-hour news if it has been heard working live (not verified as of Nov 28, 10:20 am).
+- The terminal and Box shots: check nothing secret is on screen (tokens, emails, other folders) before recording.
 - Listener requests are switched off: do not show the request form unless it is switched on and tested.
 
 ## Post text
