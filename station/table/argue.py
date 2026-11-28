@@ -14,7 +14,7 @@ from station.gateway import GatewayError
 
 PARTS = ("opening", "round1", "round2", "round3")
 SIDES = ("anchor", "uncle")
-MAX_WORDS = 60
+MAX_WORDS = 100  # Nov 28: one-or-two-sentence claims (21-33 words) made a 2:44 episode; the plan is ~6 min
 HANDLE = re.compile(r"@\w|\bu/\w+", re.I)  # Bluesky/HN-style @name and Reddit u/name
 # Declaring a result is code's job. "win" as an ordinary verb ("details win people over") is fine.
 FORBIDDEN = re.compile(r"\d\s*%|\bpercent\b|\bwinner\b|\b(?:I|we|you|he|anchor|uncle)\s+wins?\b"
@@ -29,7 +29,7 @@ by his theories, not by any background or group.
 Rules:
 - Argue only positions found in the comments, and attribute them: "some posters say", "one commenter argues".
 - Never name or quote a username or handle. Never voice or impersonate a real person.
-- Each claim is one or two spoken sentences, at most 60 words.
+- Each claim is three or four spoken sentences, 60 to 100 words: the point, then what commenters said to back it up.
 - Each claim lists the comment ids it draws on in "sources". The Anchor always cites at least one.
 - Each character holds ONE position for the whole debate: the Anchor answers the question one way, the Uncle
   the other way. Every Anchor claim supports anchor_position; every Uncle claim supports uncle_position.

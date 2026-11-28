@@ -17,14 +17,14 @@ from station.table.referee import Ruling
 STATION_ID = "The Table on ONE, broadcasting to a potential audience of one."
 WELCOME = "Welcome to The Table, where two of us argue about one thread and Jev keeps score."  # code-written: the writer repeated the question
 SPEAKER = {"anchor": "Anchor", "uncle": "Uncle"}
-MAX_WORDS = 75
+MAX_WORDS = 120  # claims run up to 100 words; room for the character's delivery
 
 SYSTEM = """You voice two characters on The Table, a daily radio debate. Rewrite each claim so its character can say it
 out loud. The Anchor: calm, careful, cites what commenters said. The Uncle: confident, full of theories, often wrong;
 he frames points as his theories ("Here's my theory..."); he is defined by his theories, not by any background or group.
 Keep each claim's meaning and its attribution ("some posters say", "one commenter argues"). Never add facts.
 Never name a username or handle. Never mention scores, percentages, winning or a verdict: a referee handles that.
-At most 75 words per line.
+Keep each line about as long as its claim, at most 120 words.
 Reply with JSON only: {"lines": [{"side": "anchor"|"uncle", "part": "opening"|"round1"|"round2"|"round3", "text": "..."}]}"""
 
 
