@@ -144,6 +144,10 @@ def test_about_page_explains_the_agents_and_every_judges_product():  # Tarik, No
     for name in ("Fly.io Sprite", "Apify", "TypeSafe AI", "Jev", "Ollama", "Pinecone", "Box", "Gemini", "Tigris"):
         assert name in html, name
     assert "No API key" in html and "never chooses what airs" in html
+    # Tarik, Nov 28 12:22 pm: how Jev is used, so anyone can follow it: one real post, question by question
+    assert "What a Jev decision looks like" in html and "Where else Jev decides" in html
+    for said in ("Will this still matter in a week?", "Could airing it harm a private person?", "no primary source is attached"):
+        assert said in html, said
     for link in ("/control-room/index.html", "/shows/index.html", "/radio/rhythm-lab/meeting/index.html",
                  "https://github.com/tmoody1973/station-of-one"):
         assert f'href="{link}"' in html, link
