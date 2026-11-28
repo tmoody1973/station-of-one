@@ -476,9 +476,9 @@ def _clock_page(make_page, song_left_s):
 
 def test_player_rejoins_the_clock(make_page):  # clock sync Review Focus 1: 10 minutes ahead -> the clock's song, never the early break
     pg, _ = _clock_page(make_page, 600)
-    tune(pg)
+    tune(pg)                                                           # the first block 'ends' at once
+    pg.evaluate("() => { window.__mk.completeAfterQueue = false }")   # from here songs play normally
     pg.wait_for_function("() => window.__mk.calls.filter(c => c[0] === 'setQueue').length >= 2", timeout=8000)
-    pg.evaluate("() => { window.__mk.completeAfterQueue = false }")
     _, songs, start = calls(pg, "setQueue")[1]
     assert songs[0] == "s1" and start >= 100       # rejoined the song on air, at its live second
     assert not pg.break_fetched                    # the break due in 10 minutes never played early

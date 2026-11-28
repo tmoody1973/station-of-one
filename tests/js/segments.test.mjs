@@ -65,6 +65,9 @@ test("test_seeks_in_when_late", () => {
 test("test_plays_through_leftover_near_a_fixed_point", () => {  // a break shorter than its slot: short pauses repay it (Tarik, 7:45 am)
   assert.deepEqual(syncAction(seg(100), T0 + 60 * 1000, 45000), { kind: "wait", ms: 4000 });   // 40 s early: 4 s now, the rest later
   assert.deepEqual(syncAction(seg(100), T0 + 97 * 1000, 45000), { kind: "wait", ms: 3000 });   // the last 3 s
+  // the listener's skip (or a refused song) plays on: never repaid with quiet (freeMs)
+  assert.deepEqual(syncAction(seg(100), T0 + 60 * 1000, 45000, 45000), { kind: "play", ms: 0 });
+  assert.deepEqual(syncAction(seg(100), T0 + 60 * 1000, 45000, 38000), { kind: "wait", ms: 2000 });  // only the break's 2 s
   assert.equal(syncAction(seg(100), T0 + 60 * 1000, 30000).kind, "rejoin");  // more lead than the schedule left unfilled
 });
 
