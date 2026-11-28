@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
-const { liveSegments, newsSrc } = createRequire(import.meta.url)("../../templates/live.js");
+const { liveSegments, newsSrc, syncAction } = createRequire(import.meta.url)("../../templates/live.js");
 const T0 = Date.parse("2026-11-27T22:00:00+00:00");
 const at = (s) => new Date(T0 + s * 1000).toISOString().replace(".000Z", "+00:00");
 const Q = [
@@ -47,4 +47,32 @@ test("stale news is skipped", () => {  // review C1: only the newscast made for 
   assert.equal(newsSrc(slot, null), null);
   const next = { kind: "news", starts_at: at(3600), offset: 0 };
   assert.equal(newsSrc(next, FRESH), null);                            // tuned in at noon, the 1 pm slot never gets the noon news
+});
+
+// Clock sync (plan 2026-11-28-clock-sync, Task 2): at each boundary between segments, meet the clock.
+const seg = (sec) => ({ kind: "songs", songIds: ["1"], startTime: 0, starts_at: at(sec) });
+
+test("test_waits_a_few_seconds_when_early", () => {
+  assert.deepEqual(syncAction(seg(100), T0 + 94 * 1000, 0), { kind: "wait", ms: 6000 });
+});
+
+test("test_seeks_in_when_late", () => {
+  assert.deepEqual(syncAction(seg(100), T0 + 112 * 1000, 0), { kind: "seek", ms: 12000 });
+  assert.equal(syncAction(seg(100), T0 + 100.2 * 1000, 0).kind, "play");  // on time
+});
+
+test("test_plays_through_leftover_near_a_fixed_point", () => {  // a break shorter than its slot: no dead air
+  assert.deepEqual(syncAction(seg(100), T0 + 60 * 1000, 45000), { kind: "play", ms: 0 });
+  assert.equal(syncAction(seg(100), T0 + 60 * 1000, 30000).kind, "rejoin");  // more lead than the schedule left unfilled
+});
+
+test("test_rejoins_when_far_off", () => {  // Nov 28, 5:43 am: Kerala (6:30:08) played 47 minutes early
+  assert.equal(syncAction(seg(47 * 60 + 100), T0 + 100 * 1000, 0).kind, "rejoin");
+  assert.equal(syncAction(seg(100), T0 + 145 * 1000, 0).kind, "rejoin");  // 45 s late: rejoin rather than cut in
+});
+
+test("voice segments carry their planned slot", () => {
+  const s = liveSegments(Q, T0 + 10 * 1000);
+  assert.equal(s[1].ms, 8000);   // the ID: 6 s of audio in an 8 s slot
+  assert.equal(s[3].ms, 25000);
 });
