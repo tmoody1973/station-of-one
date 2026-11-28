@@ -74,7 +74,17 @@ Handles read from each company's own site on Nov 28. Gemini and Apple Music are 
 
 **Which Sprites connector (or connectors) did you use?** Apify, TypeSafe AI (Jev), Ollama Cloud, Google Gemini, Pinecone, Box, Tigris, Deepgram and Anthropic, plus two Custom API connectors (Apple Music and Perplexity). No API key lives in the Sprite or the repo.
 
-**Anything else?** See the answer drafted Nov 28 (the session's third form answer): 20 years in radio and the "a model never chooses what airs" rule; "A quiet hour" is on purpose; Corrections reads 0 of 5 (update on the day); music plays through the listener's own Apple Music; the About page (`/about/index.html`); the Uncle and the Weird Uncle Award.
+**Is there anything else you'd like the judges to know?** (Update "0 of 5" from the front page's Corrections box on the day you submit.)
+
+> I've spent 20 years in radio, so I built this the way a station runs: an editor, a newsroom, a program director, a weekly music meeting. The rule I held to is that a language model never chooses what airs. Jev answers typed questions with a probability, plain code applies fixed thresholds, and the model only writes. You can check every call yourself in the control room.
+>
+> If you open the site and it says "A quiet hour," that's on purpose. Nothing new cleared the bar that hour, and the station says so. It also grades its own calls from a week earlier on the front page. As I write this it reads 0 of 5, and I left it up.
+>
+> The music stations play through the listener's own Apple Music, so the station never stores or streams a song. Rhythm Lab is programmed from 13 years of my own show's playlists. Every voice is synthetic, and the pages say so.
+>
+> There's a page written for you: https://patient-mountain-3400.fly.storage.tigris.dev/about/index.html
+>
+> Also, The Table has a host called the Uncle. He would like to be considered for the Weird Uncle Award.
 
 ## Before posting
 
