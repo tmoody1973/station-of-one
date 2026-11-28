@@ -405,3 +405,12 @@ Spikes `spikes/req_spike.py`, `req_spike2.py` (scratch), run on the Sprite; read
 - **Reddit:** the Reddit Actor with `urls: [post URL]`, `includeComments` → the post plus its comments as separate items (`dataType` post / comment): 1 + 25 (the cap set) of 267, 33 s, $0.00.
 - **Apify's build/input-schema endpoint is refused by the gateway connector** (403 "endpoint is not supported"); the public API (no key) serves the input schemas.
 - **Worker deployed** (`station-one-requests`), probed from outside before its secrets existed: root 404; GET /requests without or with a wrong secret 401; POST with a fake Turnstile token 303 back to the ask page with `#asked-bot`, nothing stored.
+
+### 27. Clock sync rehearsal: breaks written to their slot, measured (Nov 28, ~7:12 am)
+`spikes/clock_rehearsal.py` (scratch) on a copy of the database (`/tmp/rehearsal-clock.db`), the next 2 hours of breaks un-voiced and voiced again with the slot-length writer (Task 1); audio on the Sprite only.
+- **ONE Jazz:** 6 of 6 voiced in 48 s; audio 55-70% of the slot, short by 7.8-14.0 s (median 10.9 s).
+- **Rhythm Lab:** 3 of 6 voiced in 349 s (one ConnectionResetError, then the 240 s voicing budget ran out); short by 15.2-29.1 s.
+- **The writer writes 47-67% of the words it is asked for** (asked ~152 for a 60.7 s slot, wrote 86; asked 66 for 26.5 s, wrote 31). Spoken pace ~2.2-2.9 words/s (mean ~2.5), as assumed.
+- **Fixes:** ask for the slot's words / 0.6; refuse a script over 1.2x the slot's words (+5) in favour of the plain back-announce. In the player, time a break's audio left unfilled, a dropped unvoiced slot or a skipped item is lead that plays through (capped at 2 minutes); otherwise early lead rejoins live.
+- **Rehearsal 2 (asked for the slot's words / 0.6, ~7:23-7:50 am):** the writer did not write longer: 49 words for a 39.1 s slot (asked ~163), 31 for 30 s (asked ~125), 38-40 for 25-26.5 s (asked ~104-110): about 30-36% of the ask, the same 30-50 words as before. Short by 9.2-20.0 s. **Conclusion: the writer ignores the requested length; asking for more does not fill the slot.** Voicing was also unreliable: ConnectionResetError on both stations, 2 of 5 voiced each, 754-796 s per station (budget 240 s; one call can overrun it).
+- **Player (Task 2, after the fresh review):** lead from short or unvoiced breaks is repaid with pauses of at most 4 s per boundary (Tarik, 7:45 am); the listener's skips, refused songs, missing news and broken voice files play on; one automatic rejoin per 30 s at most; up to 2.5 s late plays as is.

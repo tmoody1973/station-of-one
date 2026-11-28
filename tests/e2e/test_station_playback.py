@@ -2,6 +2,7 @@
 Runs only with STATION_E2E=1, in system Chrome, against the test copy (spikes/shell_e2e_publish.py)."""
 import json
 import os
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -222,14 +223,16 @@ def test_blocked_play_asks_for_a_tap(make_page):  # review I3: a browser that re
     pg.wait_for_function("() => window.__mk.calls.some(c => c[0] === 'play')", timeout=5000)
 
 
-def test_finished_queue_rejoins_once_without_repeats(make_page):  # review I4 and I5
+def test_finished_queue_rejoins_once_without_repeats(make_page):  # review I4 (no hammering); I5 superseded by clock sync
     pg = make_page()
-    pg.evaluate("() => { window.__mk.completeAfterQueue = true }")
+    pg.evaluate("() => { window.__mk.completeAfterQueue = true }")  # the block 'ends' at once: the player is ~20 minutes ahead
     tune(pg)
     pg.wait_for_timeout(3500)
-    assert pg.evaluate("() => window.__mk.queueFetches") <= 2                 # not twice a second
-    for _, songs, _start in calls(pg, "setQueue")[1:]:
-        assert "s1" not in songs and "s2" not in songs                       # never back to songs already queued
+    assert pg.evaluate("() => window.__mk.queueFetches") <= 3                 # tune, queue ran out, one rejoin: not twice a second
+    # Clock sync (Tarik, Nov 28 5:47 am, "per-song sync"): when what comes next is far ahead of the clock, the player rejoins the
+    # song on air at its live second (I5's "never back to what was heard" held before the player followed the clock)
+    later = calls(pg, "setQueue")[1:]
+    assert len(later) == 1 and later[0][2] >= 100  # exactly one rejoin, to the live second (not vacuous: review I3)
 
 
 def test_pause_works_without_isplaying(make_page):  # review I6: isPlaying isn't in the confirmed API
@@ -446,3 +449,60 @@ def test_a_skipped_song_says_why(make_page):  # Tarik, 11:49 pm: show the reason
     msg = pg.locator("#wone-msg").text_content()
     assert "Song s2" in msg and "unavailable s2" in msg
     assert pg.evaluate("() => window.wone.state().lastSkip.title") == "Artist s2 · Song s2"
+
+
+def _clock_queue(song_left_s):
+    """One song on air now (started 100 s ago, ends in song_left_s), then a voiced break, then more songs."""
+    now = datetime.now(UTC)
+    song_ms = (100 + song_left_s) * 1000
+    brk = now + timedelta(seconds=song_left_s)
+    items = [{"starts_at": (now - timedelta(seconds=100)).isoformat(), "kind": "song", "song_id": "s1", "duration_ms": song_ms},
+             {"starts_at": brk.isoformat(), "kind": "break", "audio_url": "/audio/radio/test-station/b.mp3", "audio_ms": 20000,
+              "duration_ms": 20000, "text": "the break"},
+             *[{"starts_at": (brk + timedelta(seconds=20 + 240 * i)).isoformat(), "kind": "song", "song_id": f"s{i + 2}",
+                "duration_ms": 240000} for i in range(3)]]
+    return {"station": "test-station", "items": items}, brk
+
+
+def _clock_page(make_page, song_left_s):
+    pg = make_page()
+    q, brk = _clock_queue(song_left_s)
+    pg.route("**/test-station/queue.json", lambda route: route.fulfill(json=q))  # the newest route wins
+    pg.break_fetched = []
+    pg.route("**/test-station/b.mp3", lambda route: (pg.break_fetched.append(time.time()), route.fulfill(status=404, body=""))[1])
+    pg.evaluate("() => { window.__mk.completeAfterQueue = true }")  # the song block 'ends' at once: the player is early
+    return pg, brk
+
+
+def test_player_rejoins_the_clock(make_page):  # clock sync Review Focus 1: 10 minutes ahead -> the clock's song, never the early break
+    pg, _ = _clock_page(make_page, 600)
+    tune(pg)                                                           # the first block 'ends' at once
+    pg.evaluate("() => { window.__mk.completeAfterQueue = false }")   # from here songs play normally
+    pg.wait_for_function("() => window.__mk.calls.filter(c => c[0] === 'setQueue').length >= 2", timeout=8000)
+    _, songs, start = calls(pg, "setQueue")[1]
+    assert songs[0] == "s1" and start >= 100       # rejoined the song on air, at its live second
+    assert not pg.break_fetched                    # the break due in 10 minutes never played early
+    pg.wait_for_timeout(4000)
+    assert len(calls(pg, "setQueue")) == 2 and pg.evaluate("() => window.__mk.queueFetches") <= 2  # no rejoin loop
+
+
+def test_short_wait_then_play(make_page):  # clock sync Review Focus 2: a few seconds early -> a short wait, then on time
+    pg, brk = _clock_page(make_page, 5)
+    tune(pg)
+    pg.wait_for_timeout(8000)
+    assert pg.break_fetched, "the break played"
+    early = brk.timestamp() - pg.break_fetched[0]
+    assert -1.5 < early < 1.0, f"break started {early:.1f} s before its time"
+    assert all(songs[0] != "s1" for _, songs, _ in calls(pg, "setQueue")[1:])  # no rejoin: on to the next block, never back
+
+
+
+def test_a_refused_song_never_loops(make_page):  # review I1: rejoining onto the same refused song, every 3 s, in silence
+    pg, _ = _clock_page(make_page, 240)
+    pg.evaluate("() => { window.__mk.completeAfterQueue = false; window.__mk.failSongs = ['s1'] }")
+    tune(pg)
+    pg.wait_for_timeout(12000)
+    songs = [c[1] for c in calls(pg, "setQueue")]
+    assert sum(1 for s in songs if s[0] == "s1") == 1        # never back onto the refused song
+    assert pg.evaluate("() => window.__mk.queueFetches") <= 1  # no rejoin fetches
+    assert songs[-1][0] == "s2"                              # played on, with short pauses

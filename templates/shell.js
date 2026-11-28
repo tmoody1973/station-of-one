@@ -28,6 +28,11 @@
   const voice = new Audio();
   voice.preload = "auto";
   let segs = [], inVoice = false, segTok = 0, starting = false;
+  // Clock sync: lead the player has accepted (ms) — time the schedule planned but the audio left unfilled (a break shorter
+  // than its slot, a skipped item). That lead plays through with no dead air; more than this, or unexplained lead, rejoins live.
+  let ahead = 0, free = 0, cur = null, waitTok = 0, lastRejoin = 0;  // free: lead from skips and refused songs, played on, never repaid  // waitTok: a boundary wait in progress (the clock timer must not advance past it)
+  const AHEAD_MAX = 120000;
+  const unfilled = (seg, playedS = 0) => Math.max(0, ((seg && seg.ms) || 0) - playedS * 1000);
   let blockFailed = false, voicesPlayed = 0, lastSkip = null;  // a break never back-announces a song that didn't play here  // segTok: only the segment playing now may advance the player (review C2)
   const SILENT = "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
   const say = (t) => { if (!msgEl) return; msgEl.textContent = t || ""; msgEl.hidden = !t; };  // older pages have no msg line (C1)
@@ -118,7 +123,7 @@
     }
     try { await mk.skipToNextItem(); } catch (e) { await failed(e); }
   }
-  async function join(fromEnd = false, my = gen) {  // tune in at the song and second that are live now
+  async function join(fromEnd = false, my = gen, auto = false) {  // tune in at the song and second that are live now
     if (joining || !station) return;
     joining = true;
     try {
@@ -132,15 +137,39 @@
       segs = window.woneLive.liveSegments(items, Date.now());
       if (!segs.length) { say("Nothing is scheduled right now."); return; }
       if (fromEnd) { segs[0].startTime = 0; segs[0].offset = 0; }
-      errors = 0;
+      else { cur = null; free = 0; ahead = Math.max(0, Date.parse(segs[0].starts_at) - Date.now()); }  // tuned in inside an unfilled slot: that lead is explained
+      if (!auto) errors = 0;  // an automatic rejoin keeps the count, so refused songs still stop at three
     } finally { joining = false; }
-    await nextSegment(my);
+    await nextSegment(my, fromEnd);  // a fresh tune-in starts at the live second; after the queue ran out, sync like any boundary
   }
-  async function nextSegment(my = gen) {  // play the next segment: a block of songs in Apple Music, or a voice item here
+  async function nextSegment(my = gen, sync = true) {  // play the next segment: a block of songs in Apple Music, or a voice item here
     if (my !== gen || !station) return;
-    const seg = segs.shift();
+    let seg = segs.shift();
     const tok = ++segTok;
+    if (cur) { ahead += cur.gap_ms || 0; cur = null; }  // unvoiced slots inside or after the segment that just ended
     if (!seg) { rejoinAt = Date.now() + 30000; return join(true, my); }  // the published queue ran out: fetch what's next
+    if (sync) {  // meet the clock at the boundary, never inside a segment (clock sync plan, Task 2)
+      // after a refused song the lead is explained however long: play on, never rejoin onto the same refused song (review I1)
+      if (blockFailed) free = Infinity;
+      const act = window.woneLive.syncAction(seg, Date.now(), Math.min(ahead, AHEAD_MAX) + free, free);
+      if (act.kind === "rejoin") {
+        if (Date.now() - lastRejoin > 30000) {  // at most one automatic rejoin every 30 s
+          lastRejoin = Date.now(); ahead = 0; free = 0; lastStart = 0; segs = [];
+          return join(false, my, true);
+        }
+        free = Infinity;  // too soon to rejoin again: play on
+      }
+      if (act.kind === "wait") {
+        waitTok = tok;
+        await new Promise((ok) => setTimeout(ok, act.ms));
+        if (waitTok === tok) waitTok = 0;
+        if (my !== gen || tok !== segTok) return;  // a tap or a leave while waiting wins
+      }
+      if (act.kind === "seek") seg = { ...seg, startTime: Math.floor(act.ms / 1000), offset: act.ms / 1000 };
+      const left = Math.max(0, Date.parse(seg.starts_at) - Date.now());  // lead still carried to the next boundary
+      free = Math.min(free, left); ahead = left - free;
+    }
+    cur = seg;
     lastStart = Date.parse(seg.last_at || seg.starts_at);  // a block resumes after its last song, never inside it (I5)
     audio.pause(); embed.replaceChildren(); embed.hidden = true;  // one sound at a time
     if (seg.kind === "songs") {
@@ -155,9 +184,9 @@
       const news = stripData && (stripData.stations || []).find((st) => st.id === "news");
       seg.src = window.woneLive.newsSrc(seg, news && news.play ? { src: news.play.src, hour_local: news.hour_local } : null);
       seg.news = true;
-      if (!seg.src) return nextSegment(my);
+      if (!seg.src) { free += unfilled(seg); return nextSegment(my); }  // no newscast for this hour: play on
     }
-    if (blockFailed && (seg.item === "break" || seg.item === "backsell")) return nextSegment(my);  // it names a song you didn't hear
+    if (blockFailed && (seg.item === "break" || seg.item === "backsell")) { free += unfilled(seg); return nextSegment(my); }  // it names a song you didn't hear
     if (mk && playing()) mk.pause();  // Apple's audio stops before ours starts
     inVoice = true;
     nowEl.textContent = seg.news ? "News" : seg.text || station.title || "";
@@ -167,12 +196,19 @@
     voicesPlayed += 1;
     document.dispatchEvent(new CustomEvent("wone:song"));  // the playlist and strip mark the break as Now right away
     try { await voice.play(); } catch (e) {  // can't play it: skip, never stall — unless its error event already moved on
-      if (tok === segTok && inVoice) { inVoice = false; return nextSegment(my); }
+      if (tok === segTok && inVoice) { inVoice = false; free += unfilled(seg); return nextSegment(my); }  // won't play: play on
     }
   }
-  const voiceDone = () => { if (inVoice) { inVoice = false; document.dispatchEvent(new CustomEvent("wone:song")); nextSegment(); } };  // nextSegment bumps segTok, so a late catch stays put
+  const voiceDone = (skipped = false) => {
+    if (!inVoice) return;
+    inVoice = false;
+    const left = unfilled(cur, voice.currentTime || 0);  // a break shorter than its slot: repaid with short pauses; a skip plays on
+    if (skipped === true) free += left; else ahead += left;
+    document.dispatchEvent(new CustomEvent("wone:song"));
+    nextSegment();
+  };  // nextSegment bumps segTok, so a late catch stays put
   voice.addEventListener("ended", voiceDone);
-  voice.addEventListener("error", voiceDone);
+  voice.addEventListener("error", () => voiceDone(true));  // a file that won't load plays on, like a skip
   async function playStation(next) {
     const my = ++gen;
     say("");
@@ -215,7 +251,7 @@
     fill.style.width = d ? `${(t / d) * 100}%` : "0";
     timeEl.textContent = `${fmt(t)} / ${fmt(d)}`;
     icon.setAttribute("d", (inVoice ? !voice.paused : playing()) ? PAUSE : PLAY);
-    if (!inVoice && !starting && window.MusicKit && mk.playbackState === MusicKit.PlaybackStates.completed && Date.now() >= rejoinAt) {
+    if (!inVoice && !starting && !waitTok && window.MusicKit && mk.playbackState === MusicKit.PlaybackStates.completed && Date.now() >= rejoinAt) {
       rejoinAt = Date.now() + (segs.length ? 3000 : 30000);  // once per finish; an empty queue retries every 30 s at most (I4)
       segs.length ? nextSegment() : join(true);
     }
@@ -226,7 +262,9 @@
   });
   $("wone-skip-song")?.addEventListener("click", () => {  // absent on older pages (C1)
     if (!station) return;
-    if (inVoice) { voice.pause(); return voiceDone(); }  // skip the break: on to the next block
+    if (inVoice) { voice.pause(); return voiceDone(true); }  // skip the break: on to the next block
+    if (waitTok) return;  // a pause between segments: nothing is playing to skip (review M4)
+    free += Math.max(0, ((mk.currentPlaybackDuration || 0) - (mk.currentPlaybackTime || 0)) * 1000);  // the listener's skip: play on
     mk.skipToNextItem().catch((e) => failed(e));
   });
   $("wone-live")?.addEventListener("click", () => { if (station) { lastStart = 0; join(); } });
