@@ -236,7 +236,7 @@ payments, onboarding screens, editable settings, a CMS, Spotify listing.
 | Sat Nov 28 | On the hour, on the page | Unattended hourly runs; front page and control room live; Box archive |
 | Sun Nov 29 | Video, extras, submit | Video rendered; Corrections and feed if time; demo posted by 6 pm Central; form in |
 
-## 14. Demo (about 2:30; no length limit in the rules, Tarik, Nov 28)
+## 14. Demo (about 3:00; no length limit in the rules, Tarik, Nov 28)
 
 1. A real speaker on a desk and a clock near the hour. "I've been on the radio for 20
    years. This week I built a station with exactly one listener."
